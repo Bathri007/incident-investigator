@@ -64,7 +64,8 @@ alertmanager:
       - name: "null"
   alertmanagerSpec:
     resources:
-      limits: { memory: 100Mi }
+      requests: { memory: 64Mi }
+      limits: { memory: 128Mi }
 
 kube-state-metrics:
   resources:

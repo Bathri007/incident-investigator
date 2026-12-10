@@ -28,6 +28,14 @@ singleBinary:
   replicas: 1
   persistence:
     enabled: false
+  # With persistence off the chart mounts nothing at /var/loki, and the root
+  # filesystem is read-only, so give Loki a scratch volume for its data.
+  extraVolumes:
+    - name: data
+      emptyDir: {}
+  extraVolumeMounts:
+    - name: data
+      mountPath: /var/loki
   resources:
     limits: { memory: 400Mi }
 

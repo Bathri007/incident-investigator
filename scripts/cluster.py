@@ -7,6 +7,7 @@ Usage:
 """
 
 import argparse
+import json
 import os
 import sys
 import tempfile
@@ -106,7 +107,27 @@ def add_repos(config: ChartsConfig) -> None:
     run(["helm", "repo", "update"])
 
 
+def release_status(release: Release) -> str | None:
+    """Return the Helm status (e.g. "deployed", "pending-install"), or None if not installed."""
+    result = run(
+        ["helm", "status", release.name, "-n", release.namespace, "-o", "json"],
+        check=False,
+        capture=True,
+    )
+    if result.returncode != 0:
+        return None
+    return json.loads(result.stdout).get("info", {}).get("status")
+
+
+def clear_stuck_release(release: Release) -> None:
+    """An interrupted install leaves a release "pending" and blocks upgrades; remove it."""
+    if (release_status(release) or "").startswith("pending"):
+        print(f"Release {release.name} is stuck from an interrupted run; removing it first.")
+        run(["helm", "uninstall", release.name, "-n", release.namespace, "--wait"])
+
+
 def install_release(release: Release) -> None:
+    clear_stuck_release(release)
     cmd = [
         "helm",
         "upgrade",
