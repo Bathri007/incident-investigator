@@ -93,12 +93,7 @@ def create_app(
     cfg = settings or Settings()
     db = store or Store(setting("DATABASE_URL", ""), REPO_ROOT / "data" / "incidents.db")
     if queue is None:
-        redis_url = setting("REDIS_URL", "")
-        if redis_url:
-            queue = RedisQueue(redis_url)
-        else:
-            job_runner = runner or JobRunner(db)
-            queue = InlineQueue(job_runner.handle)
+        queue = make_queue(db, runner)
     limiter = RateLimiter(cfg.rate_limit_per_hour)
 
     app = FastAPI(title="Incident Investigator", version="1.0.0")
@@ -128,6 +123,13 @@ def create_app(
             raise HTTPException(429, f"Rate limit: {cfg.rate_limit_per_hour} per hour.")
         return ip
 
+    def enqueue(job: dict[str, Any]) -> None:
+        try:
+            queue.put(job)
+        except Exception as err:  # noqa: BLE001 - never leave a row stuck in "queued"
+            db.update(job["id"], status="error", error=f"could not queue the job: {err}")
+            raise HTTPException(503, "The job queue is not reachable. Try again later.") from err
+
     @app.get("/api/health")
     def health() -> dict[str, Any]:
         return {
@@ -154,7 +156,7 @@ def create_app(
         ip = guard_spend(request)
         inv_id = uuid.uuid4().hex[:12]
         db.create(inv_id, cfg.data_source, alert, body.scenario_id, ip)
-        queue.put({"type": "investigate", "id": inv_id})
+        enqueue({"type": "investigate", "id": inv_id})
         return {"id": inv_id}
 
     @app.get("/api/investigations")
@@ -207,7 +209,7 @@ def create_app(
             raise HTTPException(409, "The proposed action changed. Reload and review it again.")
         db.add_approval(inv_id, body.action_hash, body.approved, body.approver, body.comment)
         db.update(inv_id, status="executing" if body.approved else "investigating")
-        queue.put(
+        enqueue(
             {
                 "type": "resume",
                 "id": inv_id,
@@ -253,7 +255,7 @@ def create_app(
                 continue  # already being investigated
             inv_id = uuid.uuid4().hex[:12]
             db.create(inv_id, "live", alert.model_dump(), "", client_ip(request))
-            queue.put({"type": "investigate", "id": inv_id})
+            enqueue({"type": "investigate", "id": inv_id})
             active.add((alert.alertname, alert.service))
             started.append(inv_id)
         return {"started": started}
@@ -261,6 +263,20 @@ def create_app(
     if UI_DIR.exists():
         app.mount("/", StaticFiles(directory=UI_DIR, html=True), name="ui")
     return app
+
+
+def make_queue(db: Store, runner: JobRunner | None) -> Queue:
+    """Redis when REDIS_URL is set and reachable; otherwise run jobs inside the API."""
+    redis_url = setting("REDIS_URL", "")
+    if redis_url and runner is None:
+        try:
+            queue = RedisQueue(redis_url)
+            queue.redis.ping()
+            return queue
+        except Exception as err:  # noqa: BLE001
+            print(f"Redis at {redis_url} is not reachable ({err}); running jobs in-process.")
+    job_runner = runner or JobRunner(db)
+    return InlineQueue(job_runner.handle)
 
 
 def _root(report: dict | None) -> str:

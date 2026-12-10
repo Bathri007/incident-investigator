@@ -41,3 +41,5 @@ memory/data/
 
 # Local app data (SQLite, checkpoints, memory)
 data/
+ui/out/
+*.tsbuildinfo
