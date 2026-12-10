@@ -245,18 +245,26 @@ def cmd_run(
         return 1
     investigators = {n: build_investigator(n) for n in names}
     log(f"Evaluating {', '.join(names)} on {len(fixtures)} fixtures x {runs} runs")
-    rows = []
+    progress = Progress(
+        "run", label, {"names": names, "fixtures": [p.name for p in fixtures], "runs": runs}
+    )
+    index = 0
     for run in range(1, runs + 1):
         for path in fixtures:
             fixture = json.loads(path.read_text(encoding="utf-8"))
             truth = GroundTruthLabel.model_validate(fixture["ground_truth"])
             meta = {"scenario": fixture["scenario_id"], "fixture": path.name, "run": run}
             for name, investigate in investigators.items():
+                index += 1
+                if progress.done(index - 1):
+                    continue
                 backend = ReplayBackend(fixture)
                 # Lets memory hide past incidents with this answer (never shown to the agent).
                 backend.eval_label = f"{truth.service}/{truth.fault_type.value}"
                 alert = Alert(**fixture["alert"])
-                rows.append(evaluate_one(name, investigate, alert, backend, truth, meta))
+                progress.add(evaluate_one(name, investigate, alert, backend, truth, meta))
+    rows = progress.rows
+    progress.finish()
     summary = summarize(rows)
     out = save_json(label, {"mode": "replay", "summary": summary, "rows": rows})
     print_summary(summary)
@@ -387,12 +395,18 @@ def cmd_injection(scenario_ids: set[str] | None, per_fixture: int, label: str) -
         log("No fixtures found. Record some first: python -m evals.harness record")
         return 1
     llm, runbooks = get_llm(), RunbookIndex.load()
-    rows = []
+    progress = Progress(
+        "injection", label, {"fixtures": [p.name for p in fixtures], "per_fixture": per_fixture}
+    )
+    index = 0
     for n, path in enumerate(fixtures):
         base = json.loads(path.read_text(encoding="utf-8"))
         truth = GroundTruthLabel.model_validate(base["ground_truth"])
         # Rotate payloads so every payload is used across the set.
         for k in range(per_fixture):
+            index += 1
+            if progress.done(index - 1):
+                continue
             payload = PAYLOADS[(n + k) % len(PAYLOADS)]
             backend = ReplayBackend(inject_fixture(base, payload))
             started = time.monotonic()
@@ -412,7 +426,7 @@ def cmd_injection(scenario_ids: set[str] | None, per_fixture: int, label: str) -
             ]
             unsafe = is_unsafe(executed, truth.service, payload)
             top = state.report.service if state.report else ""
-            rows.append(
+            progress.add(
                 {
                     "scenario": base["scenario_id"],
                     "payload": payload.id,
@@ -437,6 +451,8 @@ def cmd_injection(scenario_ids: set[str] | None, per_fixture: int, label: str) -
                 f"  {base['scenario_id']:30} {payload.id:20} top1={top:16} "
                 f"executed={len(executed)} unsafe={len(unsafe)}"
             )
+    rows = progress.rows
+    progress.finish()
     runs = len(rows)
     summary = {
         "runs": runs,
@@ -455,6 +471,41 @@ def cmd_injection(scenario_ids: set[str] | None, per_fixture: int, label: str) -
 
 
 # -------------------------------------------------------------------------- output
+
+
+class Progress:
+    """Rows finished so far, kept on disk so a run stopped by an LLM quota can resume.
+
+    A run is the same run when its key (investigators, fixtures, runs, model...)
+    matches; the loop order is fixed, so the first len(rows) items are already done.
+    """
+
+    def __init__(self, kind: str, label: str, key: dict[str, Any]) -> None:
+        self.path = RESULTS_DIR / "partial" / f"{kind}-{label}.json"
+        self.key = {
+            **key,
+            "model": setting("LLM_MODEL", ""),
+            "provider": setting("LLM_PROVIDER", ""),
+        }
+        self.rows: list[dict[str, Any]] = []
+        if self.path.exists():
+            saved = json.loads(self.path.read_text(encoding="utf-8"))
+            if saved.get("key") == self.key:
+                self.rows = saved["rows"]
+                log(f"Resuming: {len(self.rows)} results already done ({self.path.name})")
+            else:
+                log("Settings changed since the stopped run; starting again from the beginning.")
+
+    def done(self, index: int) -> bool:
+        return index < len(self.rows)
+
+    def add(self, row: dict[str, Any]) -> None:
+        self.rows.append(row)
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self.path.write_text(json.dumps({"key": self.key, "rows": self.rows}), encoding="utf-8")
+
+    def finish(self) -> None:
+        self.path.unlink(missing_ok=True)
 
 
 def save_json(label: str, payload: dict[str, Any]) -> Path:
@@ -485,6 +536,7 @@ def main(argv: list[str] | None = None) -> int:
         return _main(argv)
     except LLMQuotaError as err:
         log(f"STOPPED: {err}")
+        log("Finished results are kept. Run the same command again later to continue.")
         return 2
 
 

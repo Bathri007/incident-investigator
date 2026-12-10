@@ -44,3 +44,4 @@ data/
 ui/out/
 *.tsbuildinfo
 evals/results/*.log
+evals/results/partial/

@@ -288,8 +288,10 @@ make scan
   Prometheus (http://localhost:9090/alerts).
 - **"STOPPED: ... not included in your Gemini plan"** or **"quota used up"** in an eval:
   the free tier does not cover that model, or today's free requests are used up.
-  Set `LLM_MODEL=gemini-4-hydrogen` (or another free model) in `.env`, wait for the
-  reset (midnight Pacific time), or turn on billing in Google AI Studio.
+  Set `LLM_MODEL=gemini-3.5-flash-lite` (or another free model) in `.env`, wait for the
+  reset (midnight Pacific time), or turn on billing in Google AI Studio. Finished
+  results are kept: run the same command again after the reset and it carries on
+  where it stopped (change nothing in between, or it starts over).
 - **"No Gemini credentials" / "No Claude credentials"** in an investigation: set
   `LLM_API_KEY` in `.env` and check `LLM_PROVIDER` matches the key. Restart the API
   (or `make demo-down` then `make demo`) afterwards.
