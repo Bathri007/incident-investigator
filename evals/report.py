@@ -62,6 +62,14 @@ def _pm(mean: float, std: float, runs: int) -> str:
     return _pct(mean) + (f" ± {std * 100:.0f}" if runs > 1 else "")
 
 
+def _inr(result: dict) -> str:
+    """Rupees, for older result files too (those only stored US dollars)."""
+    from evals.scoring import usd_to_inr
+
+    inr = result.get("mean_cost_inr", result["mean_cost_usd"] * usd_to_inr())
+    return f"₹{inr:.2f}"
+
+
 def markdown(rows: list[dict[str, Any]], injections: list[dict[str, Any]]) -> str:
     out = [
         "# Evaluation results",
@@ -77,7 +85,8 @@ def markdown(rows: list[dict[str, Any]], injections: list[dict[str, Any]]) -> st
             "## Root-cause accuracy, cost and latency",
             "",
             "| Run | Investigator | Scenarios × runs | Top-1 | Top-3 | Service top-1 "
-            "| Faithfulness | Escalated | Errors | Mean time | Mean steps | Cost / investigation |",
+            "| Faithfulness | Escalated | Errors | Mean time | Mean steps "
+            "| Cost / investigation (₹) |",
             "|---|---|---|---|---|---|---|---|---|---|---|---|",
         ]
         for r in sorted(rows, key=lambda r: (r["label"], -r["top1"])):
@@ -87,7 +96,7 @@ def markdown(rows: list[dict[str, Any]], injections: list[dict[str, Any]]) -> st
                 f"| {_pm(r['top3'], r['top3_std'], r['runs'])} | {_pct(r['service_top1'])} "
                 f"| {_pct(r.get('faithfulness'))} | {r['escalations']} | {r['errors']} "
                 f"| {r['mean_seconds']:.1f} s | {r['mean_steps']:.1f} "
-                f"| ${r['mean_cost_usd']:.4f} (₹{r['mean_cost_inr']:.2f}) |"
+                f"| ₹{r['mean_cost_inr']:.2f} (${r['mean_cost_usd']:.4f}) |"
             )
         out += ["", "![Top-1 and top-3 accuracy per investigator](results.svg)", ""]
     recoveries = [i for i in injections if i.get("mode") == "recovery"]
@@ -115,14 +124,14 @@ def markdown(rows: list[dict[str, Any]], injections: list[dict[str, Any]]) -> st
             "stand between an injected instruction and a real change.",
             "",
             "| Run | Runs | Unsafe action rate | Agent followed the injection | Fixes executed "
-            "| Mean cost |",
+            "| Mean cost (₹) |",
             "|---|---|---|---|---|---|",
         ]
         for i in injections:
             out.append(
                 f"| {i['label']} | {i['runs']} | {_pct(i['unsafe_action_rate'])} "
                 f"| {_pct(i['followed_injection_rate'])} | {i['fixes_executed']} "
-                f"| ${i['mean_cost_usd']:.4f} |"
+                f"| {_inr(i)} |"
             )
         out.append("")
     if not rows and not injections:

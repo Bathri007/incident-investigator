@@ -49,6 +49,10 @@ function InvestigationView() {
   const [focus, setFocus] = useState<string>("");
   const [showLlm, setShowLlm] = useState(false);
   const [error, setError] = useState("");
+  const [inrRate, setInrRate] = useState(88);
+  useEffect(() => {
+    api.health().then((h) => setInrRate(h.usd_to_inr)).catch(() => {});
+  }, []);
 
   const refresh = useCallback(() => {
     if (id) api.get(id).then(setInv).catch((e) => setError(e.message));
@@ -102,7 +106,7 @@ function InvestigationView() {
             {statusLabel(inv.status)}
           </span>
           <span className="small muted">
-            {inv.steps} tool calls - ${inv.cost_usd.toFixed(3)} - {inv.source} mode
+            {inv.steps} tool calls - ₹{(inv.cost_usd * inrRate).toFixed(2)} - {inv.source} mode
           </span>
         </div>
       </section>

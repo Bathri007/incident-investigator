@@ -7,8 +7,8 @@ deviation across repeated runs.
 
 ## Root-cause accuracy, cost and latency
 
-| Run | Investigator | Scenarios × runs | Top-1 | Top-3 | Service top-1 | Faithfulness | Escalated | Errors | Mean time | Mean steps | Cost / investigation |
+| Run | Investigator | Scenarios × runs | Top-1 | Top-3 | Service top-1 | Faithfulness | Escalated | Errors | Mean time | Mean steps | Cost / investigation (₹) |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| baseline-deploy | `baseline-deploy` | 30 × 1 | 23% | 23% | 37% | - | 0 | 0 | 0.0 s | 1.0 | $0.0000 (₹0.00) |
+| baseline-deploy | `baseline-deploy` | 30 × 1 | 23% | 23% | 37% | - | 0 | 0 | 0.0 s | 1.0 | ₹0.00 ($0.0000) |
 
 ![Top-1 and top-3 accuracy per investigator](results.svg)

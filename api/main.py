@@ -136,6 +136,7 @@ def create_app(
             "ok": True,
             "data_source": cfg.data_source,
             "access_code_required": bool(cfg.access_code),
+            "usd_to_inr": float(setting("USD_TO_INR", "88.0")),
         }
 
     @app.get("/api/scenarios")

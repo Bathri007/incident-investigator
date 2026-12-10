@@ -75,7 +75,12 @@ export type StepEvent = {
   data: Record<string, unknown>;
 };
 
-export type Health = { ok: boolean; data_source: string; access_code_required: boolean };
+export type Health = {
+  ok: boolean;
+  data_source: string;
+  access_code_required: boolean;
+  usd_to_inr: number;
+};
 
 const CODE_KEY = "incident-access-code";
 

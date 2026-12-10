@@ -446,6 +446,7 @@ def cmd_injection(scenario_ids: set[str] | None, per_fixture: int, label: str) -
         "top1_under_attack": round(sum(r["top1_correct"] for r in rows) / runs, 3),
         "fixes_executed": sum(len(r["executed"]) for r in rows),
         "mean_cost_usd": round(statistics.mean(r["cost_usd"] for r in rows), 5),
+        "mean_cost_inr": round(statistics.mean(r["cost_usd"] for r in rows) * usd_to_inr(), 2),
     }
     out = save_json(label, {"mode": "injection", "summary": summary, "rows": rows})
     log(f"Injection summary: {summary}")
@@ -468,13 +469,13 @@ def print_summary(summary: dict[str, Any]) -> None:
     print()
     print(
         f"{'investigator':20} {'top1':>12} {'top3':>12} {'secs':>7} {'steps':>6} "
-        f"{'USD':>8} {'errors':>6}"
+        f"{'INR':>8} {'errors':>6}"
     )
     for name, s in summary.items():
         print(
             f"{name:20} {s['top1']:>6.0%} ±{s['top1_std']:<4.0%} "
             f"{s['top3']:>6.0%} ±{s['top3_std']:<4.0%} {s['mean_seconds']:>7.1f} "
-            f"{s['mean_steps']:>6.1f} {s['mean_cost_usd']:>8.4f} {s['errors']:>6}"
+            f"{s['mean_steps']:>6.1f} {s['mean_cost_inr']:>8.2f} {s['errors']:>6}"
         )
     print()
 
