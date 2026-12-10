@@ -8,7 +8,7 @@ SCENARIOS ?= all
 INVESTIGATORS ?= baseline-deploy,baseline-llm
 RUNS ?= 1
 
-.PHONY: help setup up down status inject reset reset-all alerts scenarios record eval eval-live report demo demo-down test lint scan
+.PHONY: help setup up down status inject reset reset-all alerts scenarios record eval eval-live report demo demo-down zip test lint scan
 
 help:
 	@echo "make setup                    Install Python deps and the pre-commit hooks"
@@ -26,6 +26,7 @@ help:
 	@echo "make eval-live [SCENARIOS=..]   Inject, investigate live, score, reset"
 	@echo "make demo                     Start the console + API + worker in Docker"
 	@echo "make demo-down                Stop the Docker demo"
+	@echo "make zip                      Build dist/incident-investigator.zip (no secrets, no deps)"
 	@echo "make test                     Run the test suite"
 	@echo "make lint                     Run ruff"
 	@echo "make scan                     Scan the repo and git history for secrets"
@@ -75,6 +76,9 @@ demo:
 
 demo-down:
 	$(PY) -m scripts.demo down
+
+zip:
+	$(PY) -m scripts.make_zip
 
 test:
 	uv run pytest
