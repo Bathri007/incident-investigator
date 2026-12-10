@@ -1,0 +1,89 @@
+# Alert rules for the OTel Demo services. Each alert carries a "service" label
+# so the agent knows where to start. These alerts describe symptoms; the root
+# cause can be in a different service (that is what the agent must find).
+#
+# Thresholds are first guesses for a single-node kind cluster and will be
+# tuned against real baseline numbers.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: otel-demo-alerts
+  namespace: monitoring
+spec:
+  groups:
+    - name: otel-demo.resources
+      rules:
+        - alert: HighCPU
+          expr: |
+            sum by (namespace, pod, container) (
+              rate(container_cpu_usage_seconds_total{namespace="otel-demo", container!="", container!="POD", container!="load-generator"}[1m])
+            ) > 0.8
+          for: 1m
+          labels:
+            severity: warning
+            service: "{{ $labels.container }}"
+          annotations:
+            summary: "{{ $labels.container }} is using {{ $value | printf \"%.2f\" }} CPU cores"
+
+        - alert: PodRestartingFrequently
+          expr: |
+            increase(kube_pod_container_status_restarts_total{namespace="otel-demo"}[5m]) >= 2
+          for: 30s
+          labels:
+            severity: critical
+            service: "{{ $labels.container }}"
+          annotations:
+            summary: "{{ $labels.container }} restarted {{ $value | printf \"%.0f\" }} times in 5 minutes"
+
+        - alert: PodOOMKilled
+          expr: |
+            max by (namespace, pod, container) (
+              kube_pod_container_status_last_terminated_reason{namespace="otel-demo", reason="OOMKilled"}
+            ) == 1
+            and on (namespace, pod, container)
+            increase(kube_pod_container_status_restarts_total{namespace="otel-demo"}[10m]) > 0
+          labels:
+            severity: critical
+            service: "{{ $labels.container }}"
+          annotations:
+            summary: "{{ $labels.container }} was OOMKilled"
+
+        - alert: DeploymentReplicasUnavailable
+          expr: |
+            kube_deployment_status_replicas_unavailable{namespace="otel-demo"} > 0
+          for: 1m
+          labels:
+            severity: critical
+            service: "{{ $labels.deployment }}"
+          annotations:
+            summary: "{{ $labels.deployment }} has {{ $value }} unavailable replicas"
+
+    - name: otel-demo.traffic
+      rules:
+        - alert: HighLatencyP95
+          expr: |
+            histogram_quantile(0.95,
+              sum by (le, service_name) (
+                rate(traces_span_metrics_duration_milliseconds_bucket{span_kind="SPAN_KIND_SERVER"}[2m])
+              )
+            ) > 1000
+          for: 1m
+          labels:
+            severity: warning
+            service: "{{ $labels.service_name }}"
+          annotations:
+            summary: "{{ $labels.service_name }} p95 latency is {{ $value | printf \"%.0f\" }} ms"
+
+        - alert: HighErrorRate
+          expr: |
+            (
+              sum by (service_name) (rate(traces_span_metrics_calls_total{span_kind="SPAN_KIND_SERVER", status_code="STATUS_CODE_ERROR"}[2m]))
+              /
+              sum by (service_name) (rate(traces_span_metrics_calls_total{span_kind="SPAN_KIND_SERVER"}[2m]))
+            ) > 0.10
+          for: 1m
+          labels:
+            severity: critical
+            service: "{{ $labels.service_name }}"
+          annotations:
+            summary: "{{ $labels.service_name }} error rate is {{ $value | humanizePercentage }}"

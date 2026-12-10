@@ -1,0 +1,87 @@
+# OpenTelemetry Demo, cut down to fit a 16 GB laptop.
+#
+# Kept (13 services): frontend, frontend-proxy, cart, checkout, currency, payment,
+#   shipping, quote, email, product-catalog, recommendation, ad, image-provider,
+#   plus flagd, valkey-cart, astronomy-db, opamp-server and the load generator.
+# Removed: Kafka and its consumers (accounting, fraud-detection), the AI shop
+#   assistant (agent, chatbot, mcp), telemetry-docs, and the demo's own Jaeger,
+#   Prometheus, Grafana and OpenSearch. We run our own Prometheus, Loki and Tempo
+#   in the "monitoring" namespace instead.
+
+components:
+  accounting: { enabled: false }
+  fraud-detection: { enabled: false }
+  kafka: { enabled: false }
+  agent: { enabled: false }
+  chatbot: { enabled: false }
+  mcp: { enabled: false }
+  telemetry-docs: { enabled: false }
+
+  checkout:
+    # An empty KAFKA_ADDR makes checkout skip publishing orders to Kafka.
+    envOverrides:
+      - name: KAFKA_ADDR
+        value: ""
+    initContainers: []
+
+  frontend-proxy:
+    service:
+      type: NodePort
+      nodePort: 30080
+
+  load-generator:
+    envOverrides:
+      # Headless-browser users need a lot of RAM; plain HTTP users are enough.
+      - name: LOCUST_BROWSER_TRAFFIC_ENABLED
+        value: "false"
+      - name: LOCUST_USERS
+        value: "5"
+    resources:
+      limits:
+        memory: 600Mi
+
+jaeger: { enabled: false }
+prometheus: { enabled: false }
+grafana: { enabled: false }
+opensearch: { enabled: false }
+
+opentelemetry-collector:
+  presets:
+    # Also ship container stdout/stderr to Loki, so crash output is searchable.
+    logsCollection:
+      enabled: true
+      includeCollectorLogs: false
+  resources:
+    limits:
+      memory: 400Mi
+  # The chart's Kafka, Jaeger, OpenSearch and Firepit components stay defined but
+  # are left out of every pipeline below, so the collector never starts them.
+  config:
+    exporters:
+      otlp_http/prometheus:
+        endpoint: http://kps-prometheus.monitoring:9090/api/v1/otlp
+        tls:
+          insecure: true
+      otlp_grpc/tempo:
+        endpoint: tempo.monitoring:4317
+        tls:
+          insecure: true
+        sending_queue:
+          batch: {}
+      otlp_http/loki:
+        endpoint: http://loki.monitoring:3100/otlp
+        tls:
+          insecure: true
+        sending_queue:
+          batch: {}
+    service:
+      pipelines:
+        traces:
+          exporters: [otlp_grpc/tempo, debug, span_metrics]
+        metrics:
+          receivers: [otlp, span_metrics, prometheus/ad]
+          exporters: [otlp_http/prometheus, debug]
+        logs:
+          exporters: [otlp_http/loki, debug]
+        profiles:
+          exporters: [debug]

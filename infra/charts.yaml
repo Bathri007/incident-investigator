@@ -1,0 +1,45 @@
+# Helm releases installed by `make up`, in this order.
+# Chart versions are pinned so every run of the lab is the same.
+repos:
+  prometheus-community: https://prometheus-community.github.io/helm-charts
+  grafana: https://grafana.github.io/helm-charts
+  open-telemetry: https://open-telemetry.github.io/opentelemetry-helm-charts
+  chaos-mesh: https://charts.chaos-mesh.org
+
+releases:
+  - name: kps
+    chart: prometheus-community/kube-prometheus-stack
+    version: 94.7.1
+    namespace: monitoring
+    values: infra/helm/kube-prometheus-stack.yaml
+    # Values read from .env at install time, so no password is stored in the repo.
+    secret_values:
+      grafana.adminPassword: GRAFANA_ADMIN_PASSWORD
+    apply_after:
+      - infra/alerts/demo-alerts.yaml
+
+  - name: loki
+    chart: grafana/loki
+    version: 7.7.0
+    namespace: monitoring
+    values: infra/helm/loki.yaml
+
+  - name: tempo
+    chart: grafana/tempo
+    version: 1.24.4
+    namespace: monitoring
+    values: infra/helm/tempo.yaml
+    apply_after:
+      - infra/k8s/nodeports.yaml
+
+  - name: chaos-mesh
+    chart: chaos-mesh/chaos-mesh
+    version: 2.8.9
+    namespace: chaos-mesh
+    values: infra/helm/chaos-mesh.yaml
+
+  - name: otel-demo
+    chart: open-telemetry/opentelemetry-demo
+    version: 0.42.8
+    namespace: otel-demo
+    values: infra/helm/otel-demo.yaml

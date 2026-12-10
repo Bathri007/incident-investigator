@@ -1,0 +1,17 @@
+# Tempo single binary, local storage. Traces arrive from the OTel collector over OTLP gRPC.
+tempo:
+  reportingEnabled: false
+  retention: 24h
+  memBallastSizeMbs: 0
+  receivers:
+    otlp:
+      protocols:
+        grpc:
+          endpoint: "0.0.0.0:4317"
+        http:
+          endpoint: "0.0.0.0:4318"
+  resources:
+    limits: { memory: 400Mi }
+
+persistence:
+  enabled: false

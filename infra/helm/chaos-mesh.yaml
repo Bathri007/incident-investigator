@@ -1,0 +1,17 @@
+# Chaos Mesh for fault injection. kind runs containerd, so point the daemon at its socket.
+chaosDaemon:
+  runtime: containerd
+  socketPath: /run/containerd/containerd.sock
+  resources:
+    limits: { memory: 150Mi }
+
+controllerManager:
+  replicaCount: 1
+  resources:
+    limits: { memory: 200Mi }
+
+# The web dashboard and DNS chaos server are not needed; scenarios are applied as YAML.
+dashboard:
+  create: false
+dnsServer:
+  create: false
