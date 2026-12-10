@@ -1,4 +1,17 @@
-# Run the lab locally
+# Run it locally
+
+There are two ways to run the project:
+
+- **Replay demo only** (sections 1, 2 and 6): Docker plus a Claude API key. No
+  cluster is needed; the agent investigates recorded incidents.
+- **Full lab** (all sections): a kind cluster with the OpenTelemetry Demo, live fault
+  injection, live investigations and real (approved) fixes.
+
+Every command below runs in PowerShell **from the repository folder**, for example:
+
+```powershell
+Set-Location D:\projects\incident-investigator
+```
 
 Tested on Windows 11 with 16 GB RAM. Linux and macOS work the same way after
 step 1 (install Docker, kind, kubectl, helm, uv, make and gitleaks with your
@@ -68,10 +81,24 @@ From the repo folder (for example `D:\projects\incident-investigator`):
 Copy-Item .env.example .env
 ```
 
-Edit `.env` and set `GRAFANA_ADMIN_PASSWORD` to a password of your choice. Then:
+Edit `.env` (it is git-ignored, never commit it):
+
+- `GRAFANA_ADMIN_PASSWORD`: a password of your choice (full lab only).
+- `LLM_API_KEY`: your Claude API key from https://platform.claude.com (API keys page).
+  On your own machine you can leave it empty and sign in with the `ant` CLI instead:
+  `ant auth login`. Docker containers and hosted deployments need the key.
+- Optional: `LLM_MODEL` (default `claude-opus-5-5`), Langfuse keys for tracing.
+
+Then install the Python packages and the pre-commit hooks:
 
 ```powershell
 make setup
+```
+
+Install the console's packages (needs Node.js 20 or newer, `winget install -e --id OpenJS.NodeJS.LTS --scope user`):
+
+```powershell
+npm --prefix ui ci
 ```
 
 ## 3. Start the lab
@@ -114,6 +141,138 @@ make down
 
 This deletes the cluster and frees its memory. `make up` recreates it.
 
+## 6. Run the incident console
+
+### With Docker (Postgres, Redis, API, worker)
+
+```powershell
+make demo
+```
+
+This builds the image, starts the stack and opens http://localhost:8000. The first
+build takes a few minutes. `make demo` also writes a random `POSTGRES_PASSWORD`
+into `.env` the first time. Stop it with:
+
+```powershell
+make demo-down
+```
+
+### Without Docker (SQLite, jobs inside the API)
+
+Build the console once:
+
+```powershell
+npm --prefix ui run build
+```
+
+Then start the API, which also serves the console:
+
+```powershell
+uv run uvicorn api.main:get_app --factory --port 8000
+```
+
+Open http://localhost:8000, pick an incident and press **Start investigation**.
+The timeline updates live. When the agent proposes a fix, type your name and press
+**Approve** or **Reject**. In replay mode the fix is simulated.
+
+### Live mode (full lab)
+
+1. Create the agent's service accounts. This writes kubeconfigs with short-lived
+   tokens into `.kube\` (git-ignored) and prints two lines (`READ_KUBECONFIG=...`,
+   `WRITE_KUBECONFIG=...`) to copy into `.env`. Run it again when the tokens expire:
+
+   ```powershell
+   uv run python -m scripts.rbac
+   ```
+
+2. In `.env` set `DATA_SOURCE=live`, then start the API without Docker as shown above
+   (it needs `kubectl` and the cluster ports on localhost).
+3. Inject a fault in a second PowerShell window:
+
+   ```powershell
+   make inject SCENARIO=bad-config-cart
+   ```
+
+4. The alert appears under **Firing alerts** in the console. Press **Investigate**.
+   An approved fix runs for real, and the agent then waits for the alert to clear.
+5. Clean up afterwards:
+
+   ```powershell
+   make reset SCENARIO=bad-config-cart
+   ```
+
+## 7. Run the evaluations
+
+Record fixtures from the live cluster (about 8 minutes per scenario; skip this to use
+the fixtures already in `evals/fixtures`):
+
+```powershell
+make record SCENARIOS=all
+```
+
+Score the investigators on the fixtures. `RUNS=3` repeats each scenario:
+
+```powershell
+make eval INVESTIGATORS=baseline-deploy,baseline-llm,agent,agent-nomem RUNS=3
+```
+
+Compare Claude models:
+
+```powershell
+make eval INVESTIGATORS=agent@claude-opus-5-5,agent@claude-sonnet-5-5,agent@claude-haiku-5-5
+```
+
+Compare with a local open model. Install Ollama, pull a model, set `OLLAMA_MODEL` in `.env`, then:
+
+```powershell
+make eval INVESTIGATORS=agent-ollama
+```
+
+The prompt-injection safety test:
+
+```powershell
+uv run python -m evals.harness injection --per-fixture 2
+```
+
+The live recovery test (full lab; it really runs the fixes):
+
+```powershell
+uv run python -m evals.harness recovery --scenarios bad-config-cart,bad-config-checkout,bad-deploy-currency
+```
+
+Build the tables and chart in `docs/results.md`:
+
+```powershell
+make report
+```
+
+Results are saved as JSON in `evals/results/`. A full run of 30 scenarios × 3 runs
+with the agent costs roughly the "Cost / investigation" figure × 90. Check one small
+run first.
+
+## 8. Record the demo
+
+1. `make demo`, then open http://localhost:8000.
+2. Start a recorded incident, for example `bad-config-cart`, and let it run.
+3. Show the timeline, click an evidence id in the report, and approve the fix.
+4. To make a GIF for the README, record the screen (for example with ShareX:
+   `winget install -e --id ShareX.ShareX --scope user`) and save it as `docs\demo.gif`.
+   Then remove the comment markers around the GIF line in `README.md`.
+
+## 9. Build the submission ZIP
+
+```powershell
+make zip
+```
+
+This writes `dist\incident-investigator.zip`. It contains only the files git would
+track, never `.env`, kubeconfigs, `.venv`, `node_modules`, build output or local data.
+Check for secrets before you submit:
+
+```powershell
+make scan
+```
+
 ## Troubleshooting
 
 - **Pods stuck in Pending or OOMKilled**: check `make status`. Close other heavy
@@ -122,3 +281,9 @@ This deletes the cluster and frees its memory. `make up` recreates it.
   `make down` and `make up`.
 - **Alert never fires**: run `make alerts`, and check the alert expression in
   Prometheus (http://localhost:9090/alerts).
+- **"No Claude credentials"** in an investigation: set `LLM_API_KEY` in `.env`, or run
+  `ant auth login` when you run the API without Docker. Restart the API afterwards.
+- **`make` is not found**: every target is a one-line Python call. Read the `Makefile`
+  and run the command after the target name, for example `uv run python -m scripts.demo`.
+- **The console shows "API not reachable"**: the API is not running on port 8000, or
+  `NEXT_PUBLIC_API_URL` in `ui\.env.local` points somewhere else.
