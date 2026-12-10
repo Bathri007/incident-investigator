@@ -73,7 +73,7 @@ def fixture_path(scenario_id: str, run_id: str) -> Path:
 def save_fixture(fixture: dict[str, Any]) -> Path:
     path = fixture_path(fixture["scenario_id"], fixture["run_id"])
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(fixture, separators=(",", ":")), encoding="utf-8")
+    path.write_text(json.dumps(fixture, separators=(",", ":")) + "\n", encoding="utf-8")
     return path
 
 
