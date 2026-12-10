@@ -262,6 +262,15 @@ def _retry_delay(message: str) -> float | None:
     return sum(float(n) * {"h": 3600, "m": 60, "s": 1}[u] for n, u in parts)
 
 
+def _quota_details(message: str) -> str:
+    """Google's own list of the limits that were hit, e.g. 'requests per day: 20'."""
+    hits = re.findall(
+        r"limit: (\d+), model: [\w.-]+, description: Generate content ([\w ]+?) limit", message
+    )
+    seen = dict.fromkeys(f"{what}: {limit}" for limit, what in hits)
+    return f" Limits hit: {'; '.join(seen)}." if seen else ""
+
+
 class GeminiLLM(LLM):
     provider = "gemini"
 
@@ -344,6 +353,7 @@ class GeminiLLM(LLM):
                         f"Gemini quota used up for {self.model}"
                         + (f"; it resets in about {delay / 3600:.1f} h" if delay else "")
                         + ". Wait, pick another LLM_MODEL, or turn on billing in Google AI Studio."
+                        + _quota_details(text)
                     ) from err
                 if attempt == MAX_RATE_LIMIT_RETRIES:
                     raise LLMQuotaError(
