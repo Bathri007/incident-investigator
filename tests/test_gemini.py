@@ -157,3 +157,31 @@ def test_harness_stops_on_quota_error() -> None:
 
     with pytest.raises(LLMQuotaError):
         evaluate_one("agent", investigate, None, None, None, {})
+
+
+def server_error(code: int = 503):
+    from google.genai import errors
+
+    return errors.ServerError(
+        code,
+        {"error": {"code": code, "message": "This model is overloaded", "status": "UNAVAILABLE"}},
+    )
+
+
+def test_overload_is_retried(monkeypatch) -> None:
+    import agent.llm as llm_mod
+
+    waits = []
+    monkeypatch.setattr(llm_mod.time, "sleep", waits.append)
+    g = raising([server_error(), server_error(500), reply(GOOD)])
+    assert g.ask_json("s", "u", Alert).answer.service == "ad"
+    assert waits == [10, 20]
+
+
+def test_lasting_overload_stops(monkeypatch) -> None:
+    import agent.llm as llm_mod
+    from agent.llm import LLMQuotaError
+
+    monkeypatch.setattr(llm_mod.time, "sleep", lambda s: None)
+    with pytest.raises(LLMQuotaError, match="overloaded"):
+        raising([server_error()] * 6).ask_json("s", "u", Alert)

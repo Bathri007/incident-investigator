@@ -527,14 +527,14 @@ def _main(argv: list[str] | None = None) -> int:
     if args.command == "recovery":
         return cmd_recovery(pick_scenarios(args.scenarios), args.label)
     if args.command == "injection":
-        ids = {i.strip() for i in args.scenarios.split(",") if i.strip()} or None
+        ids = {i.strip() for i in args.scenarios.split(",") if i.strip()} - {"all"} or None
         return cmd_injection(ids, args.per_fixture, args.label)
     names = [n.strip() for n in args.investigators.split(",") if n.strip()]
     unknown = [n for n in names if n.split("@", 1)[0] not in INVESTIGATORS]
     if unknown:
         parser.error(f"unknown investigators {unknown}; choose from {sorted(INVESTIGATORS)}")
     if args.command == "run":
-        ids = {i.strip() for i in args.scenarios.split(",") if i.strip()} or None
+        ids = {i.strip() for i in args.scenarios.split(",") if i.strip()} - {"all"} or None
         return cmd_run(names, ids, args.runs, args.all_fixtures, args.label, args.min_top1)
     return cmd_live(names, pick_scenarios(args.scenarios))
 

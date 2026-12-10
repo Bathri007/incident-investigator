@@ -63,7 +63,7 @@ record:
 	$(PY) -m evals.harness record --scenarios $(SCENARIOS)
 
 eval:
-	$(PY) -m evals.harness run --investigators $(INVESTIGATORS) --runs $(RUNS)
+	$(PY) -m evals.harness run --investigators $(INVESTIGATORS) --runs $(RUNS) --scenarios $(SCENARIOS)
 
 report:
 	$(PY) -m evals.report

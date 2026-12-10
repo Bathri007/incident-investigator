@@ -30,6 +30,8 @@ DEFAULT_GEMINI_MODEL = "gemini-4-hydrogen"
 # Per-minute rate limits: wait and retry when Gemini asks for at most this long.
 MAX_RATE_LIMIT_WAIT_S = 90
 MAX_RATE_LIMIT_RETRIES = 6
+# Server overload (500/503/504): wait 10, 20, 40, 60, 60 s, then give up (about 3 min).
+OVERLOAD_WAITS_S = (10, 20, 40, 60, 60)
 DEFAULT_EFFORT = "high"
 MAX_TOKENS = 16000
 
@@ -243,7 +245,8 @@ def _inline_refs(schema: dict) -> dict:
 
 
 class LLMQuotaError(RuntimeError):
-    """The provider refused for quota or billing reasons. Retrying will not help.
+    """The provider refused for quota or billing reasons, or stayed overloaded after
+    several retries. Retrying straight away will not help.
 
     Not an LLMError on purpose: the agent turns LLMErrors into escalations, but a
     used-up quota should stop an eval run with one clear message instead.
@@ -324,9 +327,7 @@ class GeminiLLM(LLM):
 
         for attempt in range(MAX_RATE_LIMIT_RETRIES + 1):
             try:
-                return self.client.models.generate_content(
-                    model=self.model, contents=prompt, config=config
-                )
+                return self._generate_with_overload_retry(prompt, config)
             except errors.ClientError as err:
                 if err.code != 429:
                     raise
@@ -349,6 +350,24 @@ class GeminiLLM(LLM):
                         f"Gemini kept rate-limiting {self.model} after {attempt} retries."
                     ) from err
                 time.sleep(delay + 1)
+        raise AssertionError("unreachable")
+
+    def _generate_with_overload_retry(self, prompt: str, config):
+        from google.genai import errors
+
+        for wait in (*OVERLOAD_WAITS_S, None):
+            try:
+                return self.client.models.generate_content(
+                    model=self.model, contents=prompt, config=config
+                )
+            except errors.ServerError as err:
+                if wait is None:
+                    raise LLMQuotaError(
+                        f"Gemini kept answering {err.code} (model overloaded) for {self.model} "
+                        f"for about {sum(OVERLOAD_WAITS_S) // 60} minutes. Try again later, "
+                        "or set another LLM_MODEL such as gemini-3.8-flash."
+                    ) from err
+                time.sleep(wait)
         raise AssertionError("unreachable")
 
     def _usage(self, response) -> Usage:
