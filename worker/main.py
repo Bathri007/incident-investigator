@@ -1,0 +1,27 @@
+"""Queue consumer: python -m worker.main  (needs REDIS_URL)."""
+
+import sys
+
+from api.store import Store
+from scripts.common import setting
+from worker.jobs import JobRunner
+from worker.queue import RedisQueue
+
+
+def main() -> int:
+    url = setting("REDIS_URL", "")
+    if not url:
+        print("REDIS_URL is not set. Without Redis the API runs jobs itself; no worker needed.")
+        return 1
+    queue = RedisQueue(url)
+    runner = JobRunner(Store(setting("DATABASE_URL", "")))
+    print("Worker waiting for jobs ...", flush=True)
+    while True:
+        job = queue.get()
+        if job:
+            print(f"Job {job['type']} {job['id']}", flush=True)
+            runner.handle(job)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

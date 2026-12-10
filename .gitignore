@@ -38,3 +38,6 @@ Thumbs.db
 # Agent service-account kubeconfigs (contain tokens)
 .kube/
 memory/data/
+
+# Local app data (SQLite, checkpoints, memory)
+data/
