@@ -44,6 +44,9 @@ from tools.replay.backend import ReplayBackend
 
 RESULTS_DIR = Path(__file__).parent / "results"
 QUIET_TIMEOUT_S = 600
+# A recording with more failures, or that took longer, is not trustworthy.
+MAX_FAILED_CALLS = 5
+MAX_RECORD_SECONDS = 600
 
 
 def log(msg: str) -> None:
@@ -102,6 +105,16 @@ def cmd_record(scenarios: list[Scenario], runs: int) -> int:
 
             def save(alert: Alert, run_id: str, scenario: Scenario = scenario) -> None:
                 fixture = record_fixture(backend, scenario, run_id, alert.model_dump())
+                if (
+                    fixture["failed_calls"] > MAX_FAILED_CALLS
+                    or fixture["record_seconds"] > MAX_RECORD_SECONDS
+                ):
+                    # Usually the computer slept or the cluster stalled mid-recording.
+                    log(
+                        f"  DISCARDED {scenario.id}: {fixture['failed_calls']} failed calls, "
+                        f"{fixture['record_seconds']}s to record. Record it again."
+                    )
+                    return
                 path = save_fixture(fixture)
                 log(
                     f"  saved {path.relative_to(Path.cwd())} "
