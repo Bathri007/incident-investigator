@@ -31,13 +31,29 @@ _REDACTIONS: list[tuple[re.Pattern[str], str]] = [
     ),
     (re.compile(r"(?i)(://[^:/\s]+:)[^@/\s]+@"), r"\1[REDACTED]@"),
     (re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b"), "[REDACTED_EMAIL]"),
-    (re.compile(r"\b(?:\d[ -]?){13,16}\b"), "[REDACTED_CARD]"),
+    (re.compile(r"\b[2-6](?:[ -]?\d){12,18}\b"), "card"),
 ]
+
+
+def _luhn_ok(digits: str) -> bool:
+    total = 0
+    for i, ch in enumerate(reversed(digits)):
+        n = int(ch)
+        if i % 2:
+            n = n * 2 - 9 if n > 4 else n * 2
+        total += n
+    return total % 10 == 0
+
+
+def _card(match: re.Match[str]) -> str:
+    """Card numbers start with 2-6 and pass the Luhn check; timestamps usually do not."""
+    digits = re.sub(r"\D", "", match.group(0))
+    return "[REDACTED_CARD]" if _luhn_ok(digits) else match.group(0)
 
 
 def redact(text: str) -> str:
     for pattern, replacement in _REDACTIONS:
-        text = pattern.sub(replacement, text)
+        text = pattern.sub(_card if replacement == "card" else replacement, text)
     return text
 
 

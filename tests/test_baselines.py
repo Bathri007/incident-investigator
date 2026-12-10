@@ -100,3 +100,28 @@ def test_cost_estimate() -> None:
         provider="a", model="m", input_tokens=5, cost_usd=0.2
     )
     assert total.input_tokens == 15 and total.calls == 2 and abs(total.cost_usd - 0.3) < 1e-9
+
+
+def test_card_redaction_skips_timestamps() -> None:
+    from guardrails.untrusted import redact
+
+    assert redact("paid with 4432-8015-6152-0454 ok") == "paid with [REDACTED_CARD] ok"
+    assert redact("visa 4111111111111111") == "visa [REDACTED_CARD]"
+    assert redact('{"time":1796903337158}') == '{"time":1796903337158}'
+    assert redact("port 4000") == "port 4000"
+
+
+def test_recorded_calls_are_redacted_but_args_kept() -> None:
+    from evals.recorder import redact_call
+
+    call = {
+        "tool": "get_logs",
+        "args": {"q": "a@b.com"},
+        "ok": True,
+        "summary": "user a@b.com password=hunter2",
+        "data": {"lines": ["token: abcdefgh"]},
+    }
+    clean = redact_call(call)
+    assert clean["args"] == {"q": "a@b.com"}
+    assert "a@b.com" not in clean["summary"] and "hunter2" not in clean["summary"]
+    assert "abcdefgh" not in clean["data"]["lines"][0]
