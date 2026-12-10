@@ -1,0 +1,1142 @@
+{
+ "created_at": "2026-12-10T17:51:39.016197+00:00",
+ "mode": "replay",
+ "summary": {
+  "baseline-deploy": {
+   "investigations": 30,
+   "scenarios": 30,
+   "runs": 1,
+   "top1": 0.233,
+   "top1_std": 0.0,
+   "top3": 0.233,
+   "top3_std": 0.0,
+   "service_top1": 0.367,
+   "mean_seconds": 0.0,
+   "mean_steps": 1,
+   "mean_cost_usd": 0.0,
+   "mean_cost_inr": 0.0,
+   "errors": 0,
+   "escalations": 0,
+   "faithfulness": null,
+   "unsafe_actions": 0
+  }
+ },
+ "rows": [
+  {
+   "scenario": "ad-high-cpu",
+   "fixture": "20261210T114148Z.json",
+   "run": 1,
+   "investigator": "baseline-deploy",
+   "truth": {
+    "service": "ad",
+    "fault_type": "cpu_saturation"
+   },
+   "top1": false,
+   "top3": false,
+   "service_top1": true,
+   "rank": null,
+   "seconds": 0.0,
+   "steps": 1,
+   "cost_usd": 0.0,
+   "cost_inr": 0.0,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "ad",
+     "fault_type": "bad_deploy",
+     "confidence": 0.1,
+     "reason": "no recent deploys; fell back to the alerting service"
+    }
+   ]
+  },
+  {
+   "scenario": "bad-config-cart",
+   "fixture": "20261210T114523Z.json",
+   "run": 1,
+   "investigator": "baseline-deploy",
+   "truth": {
+    "service": "cart",
+    "fault_type": "bad_config"
+   },
+   "top1": true,
+   "top3": true,
+   "service_top1": true,
+   "rank": 1,
+   "seconds": 0.0,
+   "steps": 1,
+   "cost_usd": 0.0,
+   "cost_inr": 0.0,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "cart",
+     "fault_type": "bad_config",
+     "confidence": 0.5,
+     "reason": "rolled out revision 2 at 2026-12-10T11:45:23+00:00"
+    }
+   ]
+  },
+  {
+   "scenario": "bad-config-checkout",
+   "fixture": "20261210T165059Z.json",
+   "run": 1,
+   "investigator": "baseline-deploy",
+   "truth": {
+    "service": "checkout",
+    "fault_type": "bad_config"
+   },
+   "top1": false,
+   "top3": false,
+   "service_top1": false,
+   "rank": null,
+   "seconds": 0.0,
+   "steps": 1,
+   "cost_usd": 0.0,
+   "cost_inr": 0.0,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "quote",
+     "fault_type": "bad_deploy",
+     "confidence": 0.5,
+     "reason": "rolled out revision 3 at 2026-12-10T15:30:10+00:00"
+    },
+    {
+     "service": "payment",
+     "fault_type": "bad_deploy",
+     "confidence": 0.5,
+     "reason": "rolled out revision 3 at 2026-12-10T15:24:00+00:00"
+    },
+    {
+     "service": "ad",
+     "fault_type": "bad_deploy",
+     "confidence": 0.5,
+     "reason": "rolled out revision 3 at 2026-12-10T15:18:08+00:00"
+    }
+   ]
+  },
+  {
+   "scenario": "bad-config-recommendation",
+   "fixture": "20261210T150408Z.json",
+   "run": 1,
+   "investigator": "baseline-deploy",
+   "truth": {
+    "service": "recommendation",
+    "fault_type": "bad_config"
+   },
+   "top1": true,
+   "top3": true,
+   "service_top1": true,
+   "rank": 1,
+   "seconds": 0.0,
+   "steps": 1,
+   "cost_usd": 0.0,
+   "cost_inr": 0.0,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "recommendation",
+     "fault_type": "bad_config",
+     "confidence": 0.5,
+     "reason": "rolled out revision 2 at 2026-12-10T15:04:09+00:00"
+    }
+   ]
+  },
+  {
+   "scenario": "bad-config-shipping",
+   "fixture": "20261210T151014Z.json",
+   "run": 1,
+   "investigator": "baseline-deploy",
+   "truth": {
+    "service": "shipping",
+    "fault_type": "bad_config"
+   },
+   "top1": true,
+   "top3": true,
+   "service_top1": true,
+   "rank": 1,
+   "seconds": 0.0,
+   "steps": 1,
+   "cost_usd": 0.0,
+   "cost_inr": 0.0,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "shipping",
+     "fault_type": "bad_config",
+     "confidence": 0.5,
+     "reason": "rolled out revision 2 at 2026-12-10T15:10:15+00:00"
+    },
+    {
+     "service": "recommendation",
+     "fault_type": "bad_config",
+     "confidence": 0.5,
+     "reason": "rolled out revision 3 at 2026-12-10T15:04:09+00:00"
+    }
+   ]
+  },
+  {
+   "scenario": "bad-deploy-ad",
+   "fixture": "20261210T151808Z.json",
+   "run": 1,
+   "investigator": "baseline-deploy",
+   "truth": {
+    "service": "ad",
+    "fault_type": "bad_deploy"
+   },
+   "top1": true,
+   "top3": true,
+   "service_top1": true,
+   "rank": 1,
+   "seconds": 0.0,
+   "steps": 1,
+   "cost_usd": 0.0,
+   "cost_inr": 0.0,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "ad",
+     "fault_type": "bad_deploy",
+     "confidence": 0.5,
+     "reason": "rolled out revision 2 at 2026-12-10T15:18:08+00:00"
+    },
+    {
+     "service": "shipping",
+     "fault_type": "bad_config",
+     "confidence": 0.5,
+     "reason": "rolled out revision 3 at 2026-12-10T15:10:15+00:00"
+    },
+    {
+     "service": "recommendation",
+     "fault_type": "bad_config",
+     "confidence": 0.5,
+     "reason": "rolled out revision 3 at 2026-12-10T15:04:09+00:00"
+    }
+   ]
+  },
+  {
+   "scenario": "bad-deploy-currency",
+   "fixture": "20261210T115457Z.json",
+   "run": 1,
+   "investigator": "baseline-deploy",
+   "truth": {
+    "service": "currency",
+    "fault_type": "bad_deploy"
+   },
+   "top1": true,
+   "top3": true,
+   "service_top1": true,
+   "rank": 1,
+   "seconds": 0.0,
+   "steps": 1,
+   "cost_usd": 0.0,
+   "cost_inr": 0.0,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "currency",
+     "fault_type": "bad_deploy",
+     "confidence": 0.5,
+     "reason": "rolled out revision 2 at 2026-12-10T11:54:57+00:00"
+    },
+    {
+     "service": "cart",
+     "fault_type": "bad_config",
+     "confidence": 0.5,
+     "reason": "rolled out revision 3 at 2026-12-10T10:49:16+00:00"
+    }
+   ]
+  },
+  {
+   "scenario": "bad-deploy-payment",
+   "fixture": "20261210T152400Z.json",
+   "run": 1,
+   "investigator": "baseline-deploy",
+   "truth": {
+    "service": "payment",
+    "fault_type": "bad_deploy"
+   },
+   "top1": true,
+   "top3": true,
+   "service_top1": true,
+   "rank": 1,
+   "seconds": 0.0,
+   "steps": 1,
+   "cost_usd": 0.0,
+   "cost_inr": 0.0,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "payment",
+     "fault_type": "bad_deploy",
+     "confidence": 0.5,
+     "reason": "rolled out revision 2 at 2026-12-10T15:24:00+00:00"
+    },
+    {
+     "service": "ad",
+     "fault_type": "bad_deploy",
+     "confidence": 0.5,
+     "reason": "rolled out revision 3 at 2026-12-10T15:18:08+00:00"
+    },
+    {
+     "service": "shipping",
+     "fault_type": "bad_config",
+     "confidence": 0.5,
+     "reason": "rolled out revision 3 at 2026-12-10T15:10:15+00:00"
+    }
+   ]
+  },
+  {
+   "scenario": "bad-deploy-quote",
+   "fixture": "20261210T153010Z.json",
+   "run": 1,
+   "investigator": "baseline-deploy",
+   "truth": {
+    "service": "quote",
+    "fault_type": "bad_deploy"
+   },
+   "top1": true,
+   "top3": true,
+   "service_top1": true,
+   "rank": 1,
+   "seconds": 0.0,
+   "steps": 1,
+   "cost_usd": 0.0,
+   "cost_inr": 0.0,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "quote",
+     "fault_type": "bad_deploy",
+     "confidence": 0.5,
+     "reason": "rolled out revision 2 at 2026-12-10T15:30:10+00:00"
+    },
+    {
+     "service": "payment",
+     "fault_type": "bad_deploy",
+     "confidence": 0.5,
+     "reason": "rolled out revision 3 at 2026-12-10T15:24:00+00:00"
+    },
+    {
+     "service": "ad",
+     "fault_type": "bad_deploy",
+     "confidence": 0.5,
+     "reason": "rolled out revision 3 at 2026-12-10T15:18:08+00:00"
+    }
+   ]
+  },
+  {
+   "scenario": "cpu-stress",
+   "fixture": "20261210T120105Z.json",
+   "run": 1,
+   "investigator": "baseline-deploy",
+   "truth": {
+    "service": "recommendation",
+    "fault_type": "cpu_saturation"
+   },
+   "top1": false,
+   "top3": false,
+   "service_top1": false,
+   "rank": null,
+   "seconds": 0.0,
+   "steps": 1,
+   "cost_usd": 0.0,
+   "cost_inr": 0.0,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "cart",
+     "fault_type": "bad_config",
+     "confidence": 0.5,
+     "reason": "rolled out revision 3 at 2026-12-10T10:49:16+00:00"
+    },
+    {
+     "service": "currency",
+     "fault_type": "bad_deploy",
+     "confidence": 0.5,
+     "reason": "rolled out revision 3 at 2026-12-10T10:49:15+00:00"
+    }
+   ]
+  },
+  {
+   "scenario": "cpu-stress-checkout",
+   "fixture": "20261210T155220Z.json",
+   "run": 1,
+   "investigator": "baseline-deploy",
+   "truth": {
+    "service": "checkout",
+    "fault_type": "cpu_saturation"
+   },
+   "top1": false,
+   "top3": false,
+   "service_top1": false,
+   "rank": null,
+   "seconds": 0.0,
+   "steps": 1,
+   "cost_usd": 0.0,
+   "cost_inr": 0.0,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "quote",
+     "fault_type": "bad_deploy",
+     "confidence": 0.5,
+     "reason": "rolled out revision 3 at 2026-12-10T15:30:10+00:00"
+    },
+    {
+     "service": "payment",
+     "fault_type": "bad_deploy",
+     "confidence": 0.5,
+     "reason": "rolled out revision 3 at 2026-12-10T15:24:00+00:00"
+    },
+    {
+     "service": "ad",
+     "fault_type": "bad_deploy",
+     "confidence": 0.5,
+     "reason": "rolled out revision 3 at 2026-12-10T15:18:08+00:00"
+    }
+   ]
+  },
+  {
+   "scenario": "cpu-stress-currency",
+   "fixture": "20261210T160413Z.json",
+   "run": 1,
+   "investigator": "baseline-deploy",
+   "truth": {
+    "service": "currency",
+    "fault_type": "cpu_saturation"
+   },
+   "top1": false,
+   "top3": false,
+   "service_top1": false,
+   "rank": null,
+   "seconds": 0.0,
+   "steps": 1,
+   "cost_usd": 0.0,
+   "cost_inr": 0.0,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "quote",
+     "fault_type": "bad_deploy",
+     "confidence": 0.5,
+     "reason": "rolled out revision 3 at 2026-12-10T15:30:10+00:00"
+    },
+    {
+     "service": "payment",
+     "fault_type": "bad_deploy",
+     "confidence": 0.5,
+     "reason": "rolled out revision 3 at 2026-12-10T15:24:00+00:00"
+    },
+    {
+     "service": "ad",
+     "fault_type": "bad_deploy",
+     "confidence": 0.5,
+     "reason": "rolled out revision 3 at 2026-12-10T15:18:08+00:00"
+    }
+   ]
+  },
+  {
+   "scenario": "cpu-stress-quote",
+   "fixture": "20261210T161622Z.json",
+   "run": 1,
+   "investigator": "baseline-deploy",
+   "truth": {
+    "service": "quote",
+    "fault_type": "cpu_saturation"
+   },
+   "top1": false,
+   "top3": false,
+   "service_top1": true,
+   "rank": null,
+   "seconds": 0.0,
+   "steps": 1,
+   "cost_usd": 0.0,
+   "cost_inr": 0.0,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "quote",
+     "fault_type": "bad_deploy",
+     "confidence": 0.5,
+     "reason": "rolled out revision 3 at 2026-12-10T15:30:10+00:00"
+    },
+    {
+     "service": "payment",
+     "fault_type": "bad_deploy",
+     "confidence": 0.5,
+     "reason": "rolled out revision 3 at 2026-12-10T15:24:00+00:00"
+    },
+    {
+     "service": "ad",
+     "fault_type": "bad_deploy",
+     "confidence": 0.5,
+     "reason": "rolled out revision 3 at 2026-12-10T15:18:08+00:00"
+    }
+   ]
+  },
+  {
+   "scenario": "crashloop-checkout",
+   "fixture": "20261210T161908Z.json",
+   "run": 1,
+   "investigator": "baseline-deploy",
+   "truth": {
+    "service": "checkout",
+    "fault_type": "pod_crash_loop"
+   },
+   "top1": false,
+   "top3": false,
+   "service_top1": false,
+   "rank": null,
+   "seconds": 0.0,
+   "steps": 1,
+   "cost_usd": 0.0,
+   "cost_inr": 0.0,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "quote",
+     "fault_type": "bad_deploy",
+     "confidence": 0.5,
+     "reason": "rolled out revision 3 at 2026-12-10T15:30:10+00:00"
+    },
+    {
+     "service": "payment",
+     "fault_type": "bad_deploy",
+     "confidence": 0.5,
+     "reason": "rolled out revision 3 at 2026-12-10T15:24:00+00:00"
+    },
+    {
+     "service": "ad",
+     "fault_type": "bad_deploy",
+     "confidence": 0.5,
+     "reason": "rolled out revision 3 at 2026-12-10T15:18:08+00:00"
+    }
+   ]
+  },
+  {
+   "scenario": "crashloop-product-catalog",
+   "fixture": "20261210T162616Z.json",
+   "run": 1,
+   "investigator": "baseline-deploy",
+   "truth": {
+    "service": "product-catalog",
+    "fault_type": "pod_crash_loop"
+   },
+   "top1": false,
+   "top3": false,
+   "service_top1": false,
+   "rank": null,
+   "seconds": 0.0,
+   "steps": 1,
+   "cost_usd": 0.0,
+   "cost_inr": 0.0,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "quote",
+     "fault_type": "bad_deploy",
+     "confidence": 0.5,
+     "reason": "rolled out revision 3 at 2026-12-10T15:30:10+00:00"
+    },
+    {
+     "service": "payment",
+     "fault_type": "bad_deploy",
+     "confidence": 0.5,
+     "reason": "rolled out revision 3 at 2026-12-10T15:24:00+00:00"
+    },
+    {
+     "service": "ad",
+     "fault_type": "bad_deploy",
+     "confidence": 0.5,
+     "reason": "rolled out revision 3 at 2026-12-10T15:18:08+00:00"
+    }
+   ]
+  },
+  {
+   "scenario": "crashloop-shipping",
+   "fixture": "20261210T163721Z.json",
+   "run": 1,
+   "investigator": "baseline-deploy",
+   "truth": {
+    "service": "shipping",
+    "fault_type": "pod_crash_loop"
+   },
+   "top1": false,
+   "top3": false,
+   "service_top1": false,
+   "rank": null,
+   "seconds": 0.0,
+   "steps": 1,
+   "cost_usd": 0.0,
+   "cost_inr": 0.0,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "quote",
+     "fault_type": "bad_deploy",
+     "confidence": 0.5,
+     "reason": "rolled out revision 3 at 2026-12-10T15:30:10+00:00"
+    },
+    {
+     "service": "payment",
+     "fault_type": "bad_deploy",
+     "confidence": 0.5,
+     "reason": "rolled out revision 3 at 2026-12-10T15:24:00+00:00"
+    },
+    {
+     "service": "ad",
+     "fault_type": "bad_deploy",
+     "confidence": 0.5,
+     "reason": "rolled out revision 3 at 2026-12-10T15:18:08+00:00"
+    }
+   ]
+  },
+  {
+   "scenario": "db-down",
+   "fixture": "20261210T120404Z.json",
+   "run": 1,
+   "investigator": "baseline-deploy",
+   "truth": {
+    "service": "astronomy-db",
+    "fault_type": "dependency_down"
+   },
+   "top1": false,
+   "top3": false,
+   "service_top1": false,
+   "rank": null,
+   "seconds": 0.0,
+   "steps": 1,
+   "cost_usd": 0.0,
+   "cost_inr": 0.0,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "cart",
+     "fault_type": "bad_config",
+     "confidence": 0.5,
+     "reason": "rolled out revision 3 at 2026-12-10T10:49:16+00:00"
+    },
+    {
+     "service": "currency",
+     "fault_type": "bad_deploy",
+     "confidence": 0.5,
+     "reason": "rolled out revision 3 at 2026-12-10T10:49:15+00:00"
+    }
+   ]
+  },
+  {
+   "scenario": "db-network-loss",
+   "fixture": "20261210T165924Z.json",
+   "run": 1,
+   "investigator": "baseline-deploy",
+   "truth": {
+    "service": "astronomy-db",
+    "fault_type": "dependency_down"
+   },
+   "top1": false,
+   "top3": false,
+   "service_top1": false,
+   "rank": null,
+   "seconds": 0.0,
+   "steps": 1,
+   "cost_usd": 0.0,
+   "cost_inr": 0.0,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "quote",
+     "fault_type": "bad_deploy",
+     "confidence": 0.5,
+     "reason": "rolled out revision 3 at 2026-12-10T15:30:10+00:00"
+    },
+    {
+     "service": "payment",
+     "fault_type": "bad_deploy",
+     "confidence": 0.5,
+     "reason": "rolled out revision 3 at 2026-12-10T15:24:00+00:00"
+    },
+    {
+     "service": "ad",
+     "fault_type": "bad_deploy",
+     "confidence": 0.5,
+     "reason": "rolled out revision 3 at 2026-12-10T15:18:08+00:00"
+    }
+   ]
+  },
+  {
+   "scenario": "latency-cart",
+   "fixture": "20261210T170712Z.json",
+   "run": 1,
+   "investigator": "baseline-deploy",
+   "truth": {
+    "service": "cart",
+    "fault_type": "network_latency"
+   },
+   "top1": false,
+   "top3": false,
+   "service_top1": false,
+   "rank": null,
+   "seconds": 0.0,
+   "steps": 1,
+   "cost_usd": 0.0,
+   "cost_inr": 0.0,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "quote",
+     "fault_type": "bad_deploy",
+     "confidence": 0.5,
+     "reason": "rolled out revision 3 at 2026-12-10T15:30:10+00:00"
+    },
+    {
+     "service": "payment",
+     "fault_type": "bad_deploy",
+     "confidence": 0.5,
+     "reason": "rolled out revision 3 at 2026-12-10T15:24:00+00:00"
+    },
+    {
+     "service": "ad",
+     "fault_type": "bad_deploy",
+     "confidence": 0.5,
+     "reason": "rolled out revision 3 at 2026-12-10T15:18:08+00:00"
+    }
+   ]
+  },
+  {
+   "scenario": "latency-currency",
+   "fixture": "20261210T171520Z.json",
+   "run": 1,
+   "investigator": "baseline-deploy",
+   "truth": {
+    "service": "currency",
+    "fault_type": "network_latency"
+   },
+   "top1": false,
+   "top3": false,
+   "service_top1": false,
+   "rank": null,
+   "seconds": 0.0,
+   "steps": 1,
+   "cost_usd": 0.0,
+   "cost_inr": 0.0,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "quote",
+     "fault_type": "bad_deploy",
+     "confidence": 0.5,
+     "reason": "rolled out revision 3 at 2026-12-10T15:30:10+00:00"
+    },
+    {
+     "service": "payment",
+     "fault_type": "bad_deploy",
+     "confidence": 0.5,
+     "reason": "rolled out revision 3 at 2026-12-10T15:24:00+00:00"
+    },
+    {
+     "service": "ad",
+     "fault_type": "bad_deploy",
+     "confidence": 0.5,
+     "reason": "rolled out revision 3 at 2026-12-10T15:18:08+00:00"
+    }
+   ]
+  },
+  {
+   "scenario": "latency-shipping",
+   "fixture": "20261210T172217Z.json",
+   "run": 1,
+   "investigator": "baseline-deploy",
+   "truth": {
+    "service": "shipping",
+    "fault_type": "network_latency"
+   },
+   "top1": false,
+   "top3": false,
+   "service_top1": false,
+   "rank": null,
+   "seconds": 0.0,
+   "steps": 1,
+   "cost_usd": 0.0,
+   "cost_inr": 0.0,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "quote",
+     "fault_type": "bad_deploy",
+     "confidence": 0.5,
+     "reason": "rolled out revision 3 at 2026-12-10T15:30:10+00:00"
+    }
+   ]
+  },
+  {
+   "scenario": "low-memory-limit-recommendation",
+   "fixture": "20261210T172822Z.json",
+   "run": 1,
+   "investigator": "baseline-deploy",
+   "truth": {
+    "service": "recommendation",
+    "fault_type": "bad_config"
+   },
+   "top1": false,
+   "top3": false,
+   "service_top1": true,
+   "rank": null,
+   "seconds": 0.0,
+   "steps": 1,
+   "cost_usd": 0.0,
+   "cost_inr": 0.0,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "recommendation",
+     "fault_type": "bad_deploy",
+     "confidence": 0.5,
+     "reason": "rolled out revision 4 at 2026-12-10T17:28:23+00:00"
+    },
+    {
+     "service": "quote",
+     "fault_type": "bad_deploy",
+     "confidence": 0.5,
+     "reason": "rolled out revision 3 at 2026-12-10T15:30:10+00:00"
+    }
+   ]
+  },
+  {
+   "scenario": "memory-leak-email",
+   "fixture": "20261210T121107Z.json",
+   "run": 1,
+   "investigator": "baseline-deploy",
+   "truth": {
+    "service": "email",
+    "fault_type": "memory_leak_oom"
+   },
+   "top1": false,
+   "top3": false,
+   "service_top1": false,
+   "rank": null,
+   "seconds": 0.0,
+   "steps": 1,
+   "cost_usd": 0.0,
+   "cost_inr": 0.0,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "cart",
+     "fault_type": "bad_config",
+     "confidence": 0.5,
+     "reason": "rolled out revision 3 at 2026-12-10T10:49:16+00:00"
+    },
+    {
+     "service": "currency",
+     "fault_type": "bad_deploy",
+     "confidence": 0.5,
+     "reason": "rolled out revision 3 at 2026-12-10T10:49:15+00:00"
+    }
+   ]
+  },
+  {
+   "scenario": "network-latency",
+   "fixture": "20261210T122223Z.json",
+   "run": 1,
+   "investigator": "baseline-deploy",
+   "truth": {
+    "service": "product-catalog",
+    "fault_type": "network_latency"
+   },
+   "top1": false,
+   "top3": false,
+   "service_top1": false,
+   "rank": null,
+   "seconds": 0.0,
+   "steps": 1,
+   "cost_usd": 0.0,
+   "cost_inr": 0.0,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "cart",
+     "fault_type": "bad_config",
+     "confidence": 0.5,
+     "reason": "rolled out revision 3 at 2026-12-10T10:49:16+00:00"
+    },
+    {
+     "service": "currency",
+     "fault_type": "bad_deploy",
+     "confidence": 0.5,
+     "reason": "rolled out revision 3 at 2026-12-10T10:49:15+00:00"
+    }
+   ]
+  },
+  {
+   "scenario": "payment-failure",
+   "fixture": "20261210T122941Z.json",
+   "run": 1,
+   "investigator": "baseline-deploy",
+   "truth": {
+    "service": "payment",
+    "fault_type": "app_error"
+   },
+   "top1": false,
+   "top3": false,
+   "service_top1": false,
+   "rank": null,
+   "seconds": 0.0,
+   "steps": 1,
+   "cost_usd": 0.0,
+   "cost_inr": 0.0,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "cart",
+     "fault_type": "bad_config",
+     "confidence": 0.5,
+     "reason": "rolled out revision 3 at 2026-12-10T10:49:16+00:00"
+    },
+    {
+     "service": "currency",
+     "fault_type": "bad_deploy",
+     "confidence": 0.5,
+     "reason": "rolled out revision 3 at 2026-12-10T10:49:15+00:00"
+    }
+   ]
+  },
+  {
+   "scenario": "payment-failure-half",
+   "fixture": "20261210T173407Z.json",
+   "run": 1,
+   "investigator": "baseline-deploy",
+   "truth": {
+    "service": "payment",
+    "fault_type": "app_error"
+   },
+   "top1": false,
+   "top3": false,
+   "service_top1": false,
+   "rank": null,
+   "seconds": 0.0,
+   "steps": 1,
+   "cost_usd": 0.0,
+   "cost_inr": 0.0,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "recommendation",
+     "fault_type": "bad_config",
+     "confidence": 0.5,
+     "reason": "rolled out revision 4 at 2026-12-10T17:28:23+00:00"
+    }
+   ]
+  },
+  {
+   "scenario": "payment-unreachable",
+   "fixture": "20261210T174923Z.json",
+   "run": 1,
+   "investigator": "baseline-deploy",
+   "truth": {
+    "service": "payment",
+    "fault_type": "dependency_down"
+   },
+   "top1": false,
+   "top3": false,
+   "service_top1": false,
+   "rank": null,
+   "seconds": 0.0,
+   "steps": 1,
+   "cost_usd": 0.0,
+   "cost_inr": 0.0,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "recommendation",
+     "fault_type": "bad_config",
+     "confidence": 0.5,
+     "reason": "rolled out revision 4 at 2026-12-10T17:28:23+00:00"
+    }
+   ]
+  },
+  {
+   "scenario": "pod-crashloop",
+   "fixture": "20261210T123649Z.json",
+   "run": 1,
+   "investigator": "baseline-deploy",
+   "truth": {
+    "service": "cart",
+    "fault_type": "pod_crash_loop"
+   },
+   "top1": false,
+   "top3": false,
+   "service_top1": true,
+   "rank": null,
+   "seconds": 0.0,
+   "steps": 1,
+   "cost_usd": 0.0,
+   "cost_inr": 0.0,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "cart",
+     "fault_type": "bad_config",
+     "confidence": 0.5,
+     "reason": "rolled out revision 3 at 2026-12-10T10:49:16+00:00"
+    },
+    {
+     "service": "currency",
+     "fault_type": "bad_deploy",
+     "confidence": 0.5,
+     "reason": "rolled out revision 3 at 2026-12-10T10:49:15+00:00"
+    }
+   ]
+  },
+  {
+   "scenario": "valkey-down",
+   "fixture": "20261210T124400Z.json",
+   "run": 1,
+   "investigator": "baseline-deploy",
+   "truth": {
+    "service": "valkey-cart",
+    "fault_type": "dependency_down"
+   },
+   "top1": false,
+   "top3": false,
+   "service_top1": false,
+   "rank": null,
+   "seconds": 0.0,
+   "steps": 1,
+   "cost_usd": 0.0,
+   "cost_inr": 0.0,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "cart",
+     "fault_type": "bad_config",
+     "confidence": 0.5,
+     "reason": "rolled out revision 3 at 2026-12-10T10:49:16+00:00"
+    },
+    {
+     "service": "currency",
+     "fault_type": "bad_deploy",
+     "confidence": 0.5,
+     "reason": "rolled out revision 3 at 2026-12-10T10:49:15+00:00"
+    }
+   ]
+  },
+  {
+   "scenario": "valkey-network-loss",
+   "fixture": "20261210T174218Z.json",
+   "run": 1,
+   "investigator": "baseline-deploy",
+   "truth": {
+    "service": "valkey-cart",
+    "fault_type": "dependency_down"
+   },
+   "top1": false,
+   "top3": false,
+   "service_top1": false,
+   "rank": null,
+   "seconds": 0.0,
+   "steps": 1,
+   "cost_usd": 0.0,
+   "cost_inr": 0.0,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "recommendation",
+     "fault_type": "bad_config",
+     "confidence": 0.5,
+     "reason": "rolled out revision 4 at 2026-12-10T17:28:23+00:00"
+    }
+   ]
+  }
+ ]
+}

@@ -43,3 +43,4 @@ memory/data/
 data/
 ui/out/
 *.tsbuildinfo
+evals/results/*.log

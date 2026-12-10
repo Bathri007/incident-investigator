@@ -134,7 +134,8 @@ def svg(rows: list[dict[str, Any]]) -> str:
     """Grouped horizontal bars: top-1 and top-3 per investigator (newest run of each)."""
     best: dict[str, dict[str, Any]] = {}
     for r in rows:
-        best[f"{r['investigator']} ({r['label']})"] = r
+        name = r["investigator"]
+        best[name if r["label"] == name else f"{name} ({r['label']})"] = r
     items = sorted(best.items(), key=lambda kv: -kv[1]["top1"])
     left, width, bar, gap, group_gap = 230, 360, 12, 2, 16
     top = 56

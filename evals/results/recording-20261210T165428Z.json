@@ -1,0 +1,22 @@
+{
+ "created_at": "2026-12-10T16:54:28.915824+00:00",
+ "recordings": [
+  {
+   "scenario": "ad-failure",
+   "alert_fired": false,
+   "alert_seconds": 368.2
+  },
+  {
+   "scenario": "bad-config-checkout",
+   "alert_fired": true,
+   "alert_seconds": 189.8,
+   "alert": {
+    "alertname": "HighErrorRate",
+    "service": "checkout",
+    "severity": "critical",
+    "summary": "checkout error rate is 68.13%",
+    "starts_at": "2026-12-10T16:54:08.129Z"
+   }
+  }
+ ]
+}

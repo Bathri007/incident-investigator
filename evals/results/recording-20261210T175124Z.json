@@ -1,0 +1,17 @@
+{
+ "created_at": "2026-12-10T17:51:24.431004+00:00",
+ "recordings": [
+  {
+   "scenario": "payment-unreachable",
+   "alert_fired": true,
+   "alert_seconds": 112.4,
+   "alert": {
+    "alertname": "HighErrorRate",
+    "service": "checkout",
+    "severity": "critical",
+    "summary": "checkout error rate is 40%",
+    "starts_at": "2026-12-10T17:51:08.129Z"
+   }
+  }
+ ]
+}

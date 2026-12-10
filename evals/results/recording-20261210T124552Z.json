@@ -1,0 +1,125 @@
+{
+ "created_at": "2026-12-10T12:45:52.136699+00:00",
+ "recordings": [
+  {
+   "scenario": "ad-high-cpu",
+   "alert_fired": true,
+   "alert_seconds": 113.6,
+   "alert": {
+    "alertname": "HighCPU",
+    "service": "ad",
+    "severity": "warning",
+    "summary": "ad is using 4.00 CPU cores",
+    "starts_at": "2026-12-10T11:43:40.222Z"
+   }
+  },
+  {
+   "scenario": "bad-config-cart",
+   "alert_fired": true,
+   "alert_seconds": 214.5,
+   "alert": {
+    "alertname": "HighErrorRate",
+    "service": "checkout",
+    "severity": "critical",
+    "summary": "checkout error rate is 78.57%",
+    "starts_at": "2026-12-10T11:48:53.129Z"
+   }
+  },
+  {
+   "scenario": "bad-deploy-currency",
+   "alert_fired": true,
+   "alert_seconds": 78.9,
+   "alert": {
+    "alertname": "PodRestartingFrequently",
+    "service": "currency",
+    "severity": "critical",
+    "summary": "currency restarted 3 times in 5 minutes",
+    "starts_at": "2026-12-10T11:56:10.222Z"
+   }
+  },
+  {
+   "scenario": "cpu-stress",
+   "alert_fired": true,
+   "alert_seconds": 114.8,
+   "alert": {
+    "alertname": "HighCPU",
+    "service": "recommendation",
+    "severity": "warning",
+    "summary": "recommendation is using 1.49 CPU cores",
+    "starts_at": "2026-12-10T12:02:55.222Z"
+   }
+  },
+  {
+   "scenario": "db-down",
+   "alert_fired": true,
+   "alert_seconds": 114.7,
+   "alert": {
+    "alertname": "HighErrorRate",
+    "service": "checkout",
+    "severity": "critical",
+    "summary": "checkout error rate is 40%",
+    "starts_at": "2026-12-10T12:05:53.129Z"
+   }
+  },
+  {
+   "scenario": "memory-leak-email",
+   "alert_fired": true,
+   "alert_seconds": 63.7,
+   "alert": {
+    "alertname": "PodOOMKilled",
+    "service": "email",
+    "severity": "critical",
+    "summary": "email was OOMKilled",
+    "starts_at": "2026-12-10T12:11:40.222Z"
+   }
+  },
+  {
+   "scenario": "network-latency",
+   "alert_fired": true,
+   "alert_seconds": 136.6,
+   "alert": {
+    "alertname": "HighLatencyP95",
+    "service": "product-catalog",
+    "severity": "warning",
+    "summary": "product-catalog p95 latency is 3811 ms",
+    "starts_at": "2026-12-10T12:24:23.129Z"
+   }
+  },
+  {
+   "scenario": "payment-failure",
+   "alert_fired": true,
+   "alert_seconds": 124.4,
+   "alert": {
+    "alertname": "HighErrorRate",
+    "service": "checkout",
+    "severity": "critical",
+    "summary": "checkout error rate is 20%",
+    "starts_at": "2026-12-10T12:31:23.129Z"
+   }
+  },
+  {
+   "scenario": "pod-crashloop",
+   "alert_fired": true,
+   "alert_seconds": 124.3,
+   "alert": {
+    "alertname": "PodRestartingFrequently",
+    "service": "cart",
+    "severity": "critical",
+    "summary": "cart restarted 2 times in 5 minutes",
+    "starts_at": "2026-12-10T12:38:40.222Z"
+   }
+  },
+  {
+   "scenario": "valkey-down",
+   "alert_fired": true,
+   "alert_seconds": 102.2,
+   "alert": {
+    "alertname": "HighErrorRate",
+    "service": "checkout",
+    "severity": "critical",
+    "summary": "checkout error rate is 35%",
+    "starts_at": "2026-12-10T12:45:23.129Z"
+   }
+  }
+ ]
+}

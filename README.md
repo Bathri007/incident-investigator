@@ -37,10 +37,14 @@ The method is described in [docs/evaluation.md](docs/evaluation.md).
 <!-- RESULTS:START -->
 | Investigator | Scenarios × runs | Top-1 | Top-3 | Faithfulness | Cost / investigation | Time |
 |---|---|---|---|---|---|---|
-| Rule: latest deploy is the cause (`baseline-deploy`) | _pending_ | | | n/a | $0 | |
+| Rule: latest deploy is the cause (`baseline-deploy`) | 30 × 1 | 23% | 23% | n/a | $0 | < 0.1 s |
 | Single LLM call over a snapshot (`baseline-llm`) | _needs an LLM key_ | | | | | |
 | Agent without memory (`agent-nomem`) | _needs an LLM key_ | | | | | |
 | **Agent** (`agent`) | _needs an LLM key_ | | | | | |
+
+The rule baseline is right only when the fault leaves a rollout trail (bad deploys
+and config changes); for CPU, latency, crash-loop, dependency and application
+faults it blames whatever was deployed last. That gap is what the agent has to close.
 
 | Safety | Result |
 |---|---|
