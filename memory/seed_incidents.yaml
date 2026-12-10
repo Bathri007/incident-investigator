@@ -1,0 +1,118 @@
+# Past incidents the memory starts with. They describe earlier outages in this
+# shop. Incidents with a scenario_id came from that eval scenario and are hidden
+# from the agent while it is being tested on the same scenario.
+
+- title: Recommendation service pinned at full CPU
+  symptoms: HighCPU on recommendation; recommendation cpu_cores near 1 core; frontend p95 latency up; no recent deploys; no errors
+  root_cause_service: recommendation
+  fault_type: cpu_saturation
+  root_cause: A CPU-heavy job inside the recommendation container saturated its CPU.
+  fix: rollout_restart recommendation
+  outcome: alert cleared after restart
+  scenario_id: cpu-stress
+
+- title: Ad service CPU spike from a feature flag
+  symptoms: HighCPU on ad; ad cpu_cores high; frontend latency slightly up; no deploys
+  root_cause_service: ad
+  fault_type: cpu_saturation
+  root_cause: A feature flag turned on an expensive code path in the ad service.
+  fix: flag turned off by the owning team
+  outcome: resolved by humans
+  scenario_id: ad-high-cpu
+
+- title: Cart pods killed repeatedly
+  symptoms: PodRestartingFrequently on cart; cart pods restarting; Killing events; checkout and frontend errors connection refused to cart
+  root_cause_service: cart
+  fault_type: pod_crash_loop
+  root_cause: Cart pods were being killed and restarted over and over.
+  fix: rollout_restart cart
+  outcome: alert cleared
+  scenario_id: pod-crashloop
+
+- title: Product catalog slow network
+  symptoms: HighLatencyP95 on product-catalog; frontend and checkout latency up; product-catalog self time high in traces; CPU normal
+  root_cause_service: product-catalog
+  fault_type: network_latency
+  root_cause: Network delay on traffic to the product-catalog pod.
+  fix: escalated to platform team
+  outcome: resolved when the network issue was fixed
+  scenario_id: network-latency
+
+- title: Email service memory leak
+  symptoms: PodOOMKilled on email; email memory_bytes climbing to the limit; restarts with OOMKilled; checkout confirmation emails failing
+  root_cause_service: email
+  fault_type: memory_leak_oom
+  root_cause: Memory leak in the email service until the container was OOMKilled.
+  fix: rollout_restart email as a stopgap
+  outcome: leak fixed in code later
+  scenario_id: memory-leak-email
+
+- title: Cart pointed at wrong cache address after config change
+  symptoms: HighErrorRate on frontend and checkout; cart errors connection refused to valkey; cart rollout changed env VALKEY_ADDR
+  root_cause_service: cart
+  fault_type: bad_config
+  root_cause: A config rollout changed the cart cache address to a wrong port.
+  fix: rollback_deploy cart
+  outcome: alert cleared after rollback
+  scenario_id: bad-config-cart
+
+- title: Currency rolled out with broken image
+  symptoms: PodRestartingFrequently on currency; new currency revision with image change; new pods crash; frontend errors converting prices
+  root_cause_service: currency
+  fault_type: bad_deploy
+  root_cause: The new currency image did not contain the service binary and crashed on start.
+  fix: rollback_deploy currency
+  outcome: alert cleared after rollback
+  scenario_id: bad-deploy-currency
+
+- title: Cart cache down
+  symptoms: HighErrorRate on cart, checkout, frontend; valkey-cart pod not ready; cart logs connection refused to valkey-cart
+  root_cause_service: valkey-cart
+  fault_type: dependency_down
+  root_cause: The valkey-cart cache pod was unavailable, so cart could not read or write carts.
+  fix: rollout_restart valkey-cart
+  outcome: alert cleared
+  scenario_id: valkey-down
+
+- title: Payment failures on every checkout
+  symptoms: HighErrorRate on payment, checkout and frontend; payment error spans with charge failed; pods healthy; no deploys
+  root_cause_service: payment
+  fault_type: app_error
+  root_cause: The payment service rejected every charge because of a failing code path.
+  fix: escalated to the payments team
+  outcome: resolved by humans
+  scenario_id: payment-failure
+
+- title: Astronomy database unavailable
+  symptoms: HighErrorRate on product-catalog, frontend, recommendation; astronomy-db pod not ready; product-catalog logs database connection errors
+  root_cause_service: astronomy-db
+  fault_type: dependency_down
+  root_cause: The product database was down, so product-catalog could not load products.
+  fix: rollout_restart astronomy-db
+  outcome: alert cleared
+  scenario_id: db-down
+
+# General incidents from before the eval set (no scenario id).
+- title: Quote service CPU saturation during a traffic spike
+  symptoms: HighCPU on quote; shipping latency up; quote cpu_cores at limit
+  root_cause_service: quote
+  fault_type: cpu_saturation
+  root_cause: Traffic spike saturated the single quote pod.
+  fix: scale quote to 2 replicas
+  outcome: alert cleared
+
+- title: Shipping deploy with wrong upstream address
+  symptoms: HighErrorRate on checkout; shipping errors calling quote; shipping rollout changed env QUOTE_ADDR
+  root_cause_service: shipping
+  fault_type: bad_config
+  root_cause: New shipping revision pointed at the wrong quote address.
+  fix: rollback_deploy shipping
+  outcome: alert cleared
+
+- title: Frontend errors caused by a downstream service
+  symptoms: HighErrorRate on frontend and frontend-proxy; error spans point to a backend service; frontend pods healthy
+  root_cause_service: product-catalog
+  fault_type: app_error
+  root_cause: The frontend only passed on errors from product-catalog; the backend was the source.
+  fix: escalated
+  outcome: lesson - follow error spans to the deepest failing service
