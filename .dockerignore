@@ -1,0 +1,16 @@
+# Secrets and local state never go into the image.
+.env
+.env.*
+!.env.example
+.kube/
+data/
+.git/
+.venv/
+**/__pycache__/
+**/node_modules/
+ui/.next/
+ui/out/
+evals/results/
+*.log
+*.zip
+dist/

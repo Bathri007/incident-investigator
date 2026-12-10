@@ -123,15 +123,23 @@ class AnthropicLLM(LLM):
             # If a safety classifier declines, the API retries on a fallback model.
             extra = {"betas": [FALLBACK_BETA], "fallbacks": "default"}
         start = time.monotonic()
-        response = self.client.beta.messages.parse(
-            model=self.model,
-            max_tokens=MAX_TOKENS,
-            system=system,
-            messages=[{"role": "user", "content": user}],
-            output_config={"effort": self.effort},
-            output_format=schema,
-            **extra,
-        )
+        try:
+            response = self.client.beta.messages.parse(
+                model=self.model,
+                max_tokens=MAX_TOKENS,
+                system=system,
+                messages=[{"role": "user", "content": user}],
+                output_config={"effort": self.effort},
+                output_format=schema,
+                **extra,
+            )
+        except TypeError as err:
+            if "authentication" in str(err):
+                raise LLMError(
+                    "No Claude credentials. Set LLM_API_KEY in .env "
+                    "(or run `ant auth login` when running on your own machine)."
+                ) from err
+            raise
         seconds = time.monotonic() - start
         if response.stop_reason == "refusal":
             raise LLMError(f"model refused: {response.stop_details}")

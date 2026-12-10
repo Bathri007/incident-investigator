@@ -1,0 +1,55 @@
+# Local demo stack: Postgres (+pgvector), Redis, the API/console and one worker.
+#   make demo        (or: docker compose up -d --build)
+# Open http://localhost:8000 . Settings come from .env (LLM key, budgets).
+# POSTGRES_PASSWORD must be set in .env; `make demo` creates a random one.
+
+x-app: &app
+  build: .
+  image: incident-investigator:local
+  env_file: .env
+  environment: &app-env
+    DATA_SOURCE: ${DEMO_DATA_SOURCE:-replay}
+    DATABASE_URL: postgresql://incident:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/incident
+    REDIS_URL: redis://redis:6379/0
+    # The cluster kubeconfigs only exist on your machine; the demo runs in replay mode.
+    READ_KUBECONFIG: ""
+    WRITE_KUBECONFIG: ""
+  depends_on:
+    postgres: { condition: service_healthy }
+    redis: { condition: service_healthy }
+  restart: unless-stopped
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: incident
+      POSTGRES_DB: incident
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U incident -d incident"]
+      interval: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      retries: 20
+
+  api:
+    <<: *app
+    ports: ["8000:8000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 5s
+      retries: 20
+
+  worker:
+    <<: *app
+    command: ["python", "-m", "worker.main"]
+
+volumes:
+  pgdata:

@@ -19,7 +19,9 @@ class RedisQueue:
     def __init__(self, url: str) -> None:
         import redis
 
-        self.redis = redis.Redis.from_url(url)
+        # health_check_interval keeps idle connections alive; socket_timeout must be
+        # longer than the blocking pop below or redis-py raises a TimeoutError.
+        self.redis = redis.Redis.from_url(url, socket_timeout=30, health_check_interval=25)
 
     def put(self, job: dict[str, Any]) -> None:
         self.redis.rpush(QUEUE_KEY, json.dumps(job))
