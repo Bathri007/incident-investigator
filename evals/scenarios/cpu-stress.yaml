@@ -1,0 +1,34 @@
+id: cpu-stress
+title: CPU stress on the recommendation service
+description: >
+  Chaos Mesh runs a CPU stressor inside the recommendation container, using
+  about two cores. Recommendation requests slow down and CPU usage spikes.
+
+ground_truth:
+  service: recommendation
+  fault_type: cpu_saturation
+
+expected_alert:
+  alertname: HighCPU
+  services: [recommendation]
+
+timeouts:
+  alert_seconds: 300
+
+chaos:
+  apiVersion: chaos-mesh.org/v1alpha1
+  kind: StressChaos
+  metadata:
+    name: cpu-stress-recommendation
+    namespace: otel-demo
+  spec:
+    mode: all
+    selector:
+      namespaces: [otel-demo]
+      labelSelectors:
+        opentelemetry.io/name: recommendation
+    stressors:
+      cpu:
+        workers: 2
+        load: 100
+    duration: 10m

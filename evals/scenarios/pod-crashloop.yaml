@@ -1,0 +1,37 @@
+id: pod-crashloop
+title: Cart container keeps crashing
+description: >
+  Chaos Mesh kills the cart container every 30 seconds. Kubernetes restarts it
+  each time, so the restart count climbs and the pod falls into
+  CrashLoopBackOff. Adding items to the cart fails while it is down.
+
+ground_truth:
+  service: cart
+  fault_type: pod_crash_loop
+
+expected_alert:
+  alertname: PodRestartingFrequently
+  services: [cart]
+
+timeouts:
+  alert_seconds: 300
+
+chaos:
+  apiVersion: chaos-mesh.org/v1alpha1
+  kind: Schedule
+  metadata:
+    name: crashloop-cart
+    namespace: otel-demo
+  spec:
+    schedule: "@every 30s"
+    type: PodChaos
+    historyLimit: 2
+    concurrencyPolicy: Forbid
+    podChaos:
+      action: container-kill
+      mode: all
+      containerNames: [cart]
+      selector:
+        namespaces: [otel-demo]
+        labelSelectors:
+          opentelemetry.io/name: cart
