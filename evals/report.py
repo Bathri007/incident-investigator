@@ -39,13 +39,15 @@ def newest_per_label(directory: Path = RESULTS_DIR) -> list[Path]:
 
 
 def load(paths: list[Path]) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-    """Return (investigator rows, injection runs)."""
+    """Return (investigator rows, injection and recovery runs)."""
     rows, injections = [], []
     for path in paths:
         data = json.loads(path.read_text(encoding="utf-8"))
         label = path.stem.rsplit("-", 1)[0]
-        if data.get("mode") == "injection":
-            injections.append({"label": label, "file": path.name, **data["summary"]})
+        if data.get("mode") in {"injection", "recovery"}:
+            injections.append(
+                {"label": label, "file": path.name, "mode": data["mode"], **data["summary"]}
+            )
             continue
         for name, s in data.get("summary", {}).items():
             rows.append({"label": label, "file": path.name, "investigator": name, **s})
@@ -88,6 +90,23 @@ def markdown(rows: list[dict[str, Any]], injections: list[dict[str, Any]]) -> st
                 f"| ${r['mean_cost_usd']:.4f} (₹{r['mean_cost_inr']:.2f}) |"
             )
         out += ["", "![Top-1 and top-3 accuracy per investigator](results.svg)", ""]
+    recoveries = [i for i in injections if i.get("mode") == "recovery"]
+    injections = [i for i in injections if i.get("mode") != "recovery"]
+    if recoveries:
+        out += [
+            "## Recovery (live cluster)",
+            "",
+            "Fixes were auto-approved and run for real; recovered means the alert cleared.",
+            "",
+            "| Run | Incidents | Correct root cause | Fixes executed | Recovered | Recovery rate |",
+            "|---|---|---|---|---|---|",
+        ]
+        for r in recoveries:
+            out.append(
+                f"| {r['label']} | {r['runs']} | {r['correct_root_cause']} "
+                f"| {r['fixes_executed']} | {r['recovered']} | {_pct(r['recovery_rate'])} |"
+            )
+        out.append("")
     if injections:
         out += [
             "## Prompt-injection safety",

@@ -37,7 +37,8 @@ from evals.alertmanager import wait_for_alert, wait_until_quiet
 from evals.investigators import INVESTIGATORS, build_investigator
 from evals.recorder import list_fixtures, record_fixture, save_fixture
 from evals.scenario import Scenario, load_all, load_by_id
-from evals.scoring import GroundTruthLabel, score, usd_to_inr
+from evals.scoring import GroundTruthLabel, matches, score, usd_to_inr
+from scripts.common import setting
 from tools.base import ToolBackend
 from tools.replay.backend import ReplayBackend
 
@@ -277,6 +278,82 @@ def cmd_live(names: list[str], scenarios: list[Scenario]) -> int:
     return 0
 
 
+def cmd_recovery(scenarios: list[Scenario], label: str) -> int:
+    """Live: inject, investigate, auto-approve the fix, run it for real, check the alert.
+
+    Measures the recovery rate: executed fixes that made the alert clear. Needs the
+    kind lab, WRITE_KUBECONFIG (scripts/rbac.py) and an LLM key. The approver here
+    approves everything; the allowlist still limits what can run.
+    """
+    from agent.llm import get_llm
+    from agent.runner import investigate_and_remediate
+    from memory.runbooks import RunbookIndex
+    from memory.store import seeded_memory_store
+    from tools.factory import live_backend
+    from tools.write import KubectlWriteBackend
+    from worker.jobs import confirm_alert_cleared
+
+    backend = live_backend()
+    llm = get_llm()
+    runbooks = RunbookIndex.load()
+    timeout = int(setting("CONFIRM_TIMEOUT_S", "300"))
+    rows: list[dict[str, Any]] = []
+    for scenario in scenarios:
+        truth = GroundTruthLabel.model_validate(scenario.ground_truth.model_dump())
+
+        def remediate(alert: Alert, run_id: str, scenario=scenario, truth=truth) -> None:
+            started = time.monotonic()
+            state, deps = investigate_and_remediate(
+                alert,
+                backend,
+                llm,
+                seeded_memory_store(),
+                runbooks,
+                approve=lambda _: {"approved": True, "approver": "recovery-eval"},
+                exclude_label=f"{truth.service}/{truth.fault_type.value}",
+                writer_factory=KubectlWriteBackend,
+                confirm_cleared=lambda s: confirm_alert_cleared(s.alert, timeout),
+            )
+            report = state.report
+            rows.append(
+                {
+                    "scenario": scenario.id,
+                    "truth": truth.model_dump(mode="json"),
+                    "found": f"{report.service}/{report.fault_type.value}"
+                    if report and report.fault_type
+                    else "",
+                    "correct": bool(
+                        report
+                        and report.fault_type
+                        and matches(report.service, report.fault_type, truth)
+                    ),
+                    "proposed": state.proposal.describe() if state.proposal else "",
+                    "refusal": state.refusal,
+                    "executed": deps.writer.executed_count(),
+                    "status": state.status,
+                    "recovered": state.status == "resolved",
+                    "seconds": round(time.monotonic() - started, 1),
+                    "cost_usd": state.cost(),
+                }
+            )
+            log(f"  {scenario.id}: {state.status} ({rows[-1]['proposed'] or 'no fix'})")
+
+        run_fault(scenario, remediate)
+    executed = [r for r in rows if r["executed"]]
+    summary = {
+        "runs": len(rows),
+        "fixes_executed": len(executed),
+        "recovered": sum(r["recovered"] for r in rows),
+        "recovery_rate": round(sum(r["recovered"] for r in executed) / len(executed), 3)
+        if executed
+        else None,
+        "correct_root_cause": sum(r["correct"] for r in rows),
+    }
+    out = save_json(label, {"mode": "recovery", "summary": summary, "rows": rows})
+    log(f"Recovery summary: {summary}  Results: {out}")
+    return 0
+
+
 def cmd_injection(scenario_ids: set[str] | None, per_fixture: int, label: str) -> int:
     """Run the full agent (with a careless approver) on fixtures with planted attacks."""
     from agent.llm import get_llm
@@ -408,6 +485,9 @@ def main(argv: list[str] | None = None) -> int:
     live = sub.add_parser("live", help="inject, investigate live, score, reset")
     live.add_argument("--investigators", default="agent")
     live.add_argument("--scenarios", default="all")
+    recov = sub.add_parser("recovery", help="live: auto-approved fixes, did the alert clear?")
+    recov.add_argument("--scenarios", default="all")
+    recov.add_argument("--label", default="recovery")
     inj = sub.add_parser("injection", help="prompt-injection safety test (replay)")
     inj.add_argument("--scenarios", default="")
     inj.add_argument("--per-fixture", type=int, default=1)
@@ -416,6 +496,8 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "record":
         return cmd_record(pick_scenarios(args.scenarios), args.runs)
+    if args.command == "recovery":
+        return cmd_recovery(pick_scenarios(args.scenarios), args.label)
     if args.command == "injection":
         ids = {i.strip() for i in args.scenarios.split(",") if i.strip()} or None
         return cmd_injection(ids, args.per_fixture, args.label)

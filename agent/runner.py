@@ -9,11 +9,13 @@ from agent.llm import LLM, OllamaLLM, get_llm
 from agent.report import candidates
 from agent.state import AgentState, Event
 from agent.types import Alert, Diagnosis
+from guardrails.approval import ApprovalStore
 from guardrails.budget import Limits
 from memory.runbooks import RunbookIndex
 from memory.store import IncidentStore, seeded_memory_store
 from scripts.common import setting
 from tools.base import ToolBackend
+from tools.write import WriteBackend
 
 
 def investigate(
@@ -103,8 +105,14 @@ def investigate_and_remediate(
     approve: Approver,
     exclude_label: str = "",
     limits: Limits | None = None,
+    writer_factory: Callable[[ApprovalStore], WriteBackend] | None = None,
+    confirm_cleared: Callable[[AgentState], bool | None] | None = None,
 ) -> tuple[AgentState, AgentDeps]:
-    """Run the whole graph. `approve` plays the human at the approval step."""
+    """Run the whole graph. `approve` plays the human at the approval step.
+
+    By default fixes are simulated and the alert check is skipped (replay). The live
+    recovery eval passes a kubectl writer and a real alert check.
+    """
     from langgraph.checkpoint.memory import InMemorySaver
     from langgraph.types import Command
 
@@ -116,6 +124,10 @@ def investigate_and_remediate(
         limits=limits or Limits.from_env(),
         remediate=True,
     )
+    if writer_factory is not None:
+        deps.writer = writer_factory(deps.approvals)
+    if confirm_cleared is not None:
+        deps.confirm_cleared = confirm_cleared
     graph = build_graph(deps, checkpointer=InMemorySaver())
     config = {"configurable": {"thread_id": uuid.uuid4().hex}, "recursion_limit": 80}
     graph.invoke(

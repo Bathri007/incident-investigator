@@ -56,9 +56,8 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   llm-eval:
-    # A small, cheap subset on every push to main; the full 30 x 3 run is manual (make eval).
+    # A small, cheap replay subset on every push and PR; the full 30 x 3 run is manual (make eval).
     needs: test
-    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     env:
       LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
