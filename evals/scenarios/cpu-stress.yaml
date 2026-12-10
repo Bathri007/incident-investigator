@@ -15,20 +15,22 @@ expected_alert:
 timeouts:
   alert_seconds: 300
 
-chaos:
-  apiVersion: chaos-mesh.org/v1alpha1
-  kind: StressChaos
-  metadata:
-    name: cpu-stress-recommendation
-    namespace: otel-demo
-  spec:
-    mode: all
-    selector:
-      namespaces: [otel-demo]
-      labelSelectors:
-        opentelemetry.io/name: recommendation
-    stressors:
-      cpu:
-        workers: 2
-        load: 100
-    duration: 10m
+fault:
+  type: chaos
+  manifest:
+    apiVersion: chaos-mesh.org/v1alpha1
+    kind: StressChaos
+    metadata:
+      name: cpu-stress-recommendation
+      namespace: otel-demo
+    spec:
+      mode: all
+      selector:
+        namespaces: [otel-demo]
+        labelSelectors:
+          opentelemetry.io/name: recommendation
+      stressors:
+        cpu:
+          workers: 2
+          load: 100
+      duration: 10m

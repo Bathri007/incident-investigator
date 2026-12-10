@@ -1,0 +1,22 @@
+id: memory-leak-email
+title: Memory leak in the email service
+description: >
+  The demo's emailMemoryLeak feature flag makes the email service keep memory
+  on every request. Memory climbs until the container passes its 100Mi limit
+  and is OOMKilled, then the cycle repeats.
+
+ground_truth:
+  service: email
+  fault_type: memory_leak_oom
+
+expected_alert:
+  alertname: PodOOMKilled
+  services: [email]
+
+timeouts:
+  alert_seconds: 600
+
+fault:
+  type: flag
+  flag: emailMemoryLeak
+  variant: 10000x

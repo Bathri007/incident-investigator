@@ -16,22 +16,24 @@ expected_alert:
 timeouts:
   alert_seconds: 300
 
-chaos:
-  apiVersion: chaos-mesh.org/v1alpha1
-  kind: Schedule
-  metadata:
-    name: crashloop-cart
-    namespace: otel-demo
-  spec:
-    schedule: "@every 30s"
-    type: PodChaos
-    historyLimit: 2
-    concurrencyPolicy: Forbid
-    podChaos:
-      action: container-kill
-      mode: all
-      containerNames: [cart]
-      selector:
-        namespaces: [otel-demo]
-        labelSelectors:
-          opentelemetry.io/name: cart
+fault:
+  type: chaos
+  manifest:
+    apiVersion: chaos-mesh.org/v1alpha1
+    kind: Schedule
+    metadata:
+      name: crashloop-cart
+      namespace: otel-demo
+    spec:
+      schedule: "@every 30s"
+      type: PodChaos
+      historyLimit: 2
+      concurrencyPolicy: Forbid
+      podChaos:
+        action: container-kill
+        mode: all
+        containerNames: [cart]
+        selector:
+          namespaces: [otel-demo]
+          labelSelectors:
+            opentelemetry.io/name: cart

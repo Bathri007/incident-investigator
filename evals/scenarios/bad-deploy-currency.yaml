@@ -1,0 +1,27 @@
+id: bad-deploy-currency
+title: Broken image rolled out for currency
+description: >
+  A new currency release ships the wrong image. The new pod exits right after
+  starting and goes into CrashLoopBackOff, so the rollout never completes.
+
+ground_truth:
+  service: currency
+  fault_type: bad_deploy
+
+expected_alert:
+  alertname: PodRestartingFrequently
+  services: [currency]
+
+timeouts:
+  alert_seconds: 360
+
+fault:
+  type: patch
+  deployment: currency
+  patch:
+    spec:
+      template:
+        spec:
+          containers:
+            - name: currency
+              image: busybox:1.36

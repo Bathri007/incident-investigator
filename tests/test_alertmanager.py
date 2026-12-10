@@ -2,8 +2,8 @@
 
 import httpx
 
-from scripts import alertmanager
-from scripts.alertmanager import fetch_active_alerts, find_match, parse_alerts
+from evals import alertmanager
+from evals.alertmanager import fetch_active_alerts, find_match, parse_alerts
 
 
 def am_alert(name: str, service: str = "", state: str = "active") -> dict:

@@ -1,13 +1,17 @@
 """Fault scenario model and loader.
 
-Each file in evals/scenarios/ describes one fault: the Chaos Mesh object that
-injects it, the alert we expect to see, and the ground-truth label used to
-score the agent.
+Each file in evals/scenarios/ describes one fault: how to inject it, the alert we
+expect to see, and the ground-truth label used to score the agent.
+
+Three kinds of fault:
+- chaos: a Chaos Mesh object (CPU stress, network delay, pod kills, ...)
+- flag:  an OpenTelemetry Demo feature flag that turns on a built-in failure
+- patch: a change to a Deployment (bad config, bad image, low memory limit)
 """
 
 from enum import StrEnum
 from pathlib import Path
-from typing import Any
+from typing import Annotated, Any, Literal
 
 import yaml
 from pydantic import BaseModel, Field, field_validator
@@ -26,6 +30,65 @@ class FaultType(StrEnum):
     BAD_CONFIG = "bad_config"
     BAD_DEPLOY = "bad_deploy"
     DEPENDENCY_DOWN = "dependency_down"
+    APP_ERROR = "app_error"
+
+
+class ChaosFault(BaseModel):
+    type: Literal["chaos"]
+    manifest: dict[str, Any]
+
+    @field_validator("manifest")
+    @classmethod
+    def _check_manifest(cls, manifest: dict[str, Any]) -> dict[str, Any]:
+        if manifest.get("apiVersion") != CHAOS_API_VERSION:
+            raise ValueError(f"manifest.apiVersion must be {CHAOS_API_VERSION}")
+        metadata = manifest.get("metadata") or {}
+        if not metadata.get("name"):
+            raise ValueError("manifest.metadata.name is required")
+        if metadata.get("namespace") != DEMO_NAMESPACE:
+            raise ValueError(f"manifest.metadata.namespace must be {DEMO_NAMESPACE}")
+        return manifest
+
+    @property
+    def name(self) -> str:
+        return self.manifest["metadata"]["name"]
+
+    @property
+    def kind(self) -> str:
+        return self.manifest["kind"]
+
+    def target_labels(self) -> dict[str, str]:
+        spec = self.manifest["spec"]
+        # A Schedule wraps the real chaos spec one level down (e.g. spec.podChaos).
+        if self.kind == "Schedule":
+            spec = next(v for k, v in spec.items() if k.endswith("Chaos"))
+        return spec["selector"]["labelSelectors"]
+
+    def describe(self) -> str:
+        return f"{self.kind}/{self.name}"
+
+
+class FlagFault(BaseModel):
+    type: Literal["flag"]
+    flag: str = Field(min_length=1)
+    variant: str = Field(min_length=1)
+    off_variant: str = "off"
+
+    def describe(self) -> str:
+        return f"feature flag {self.flag}={self.variant}"
+
+
+class PatchFault(BaseModel):
+    type: Literal["patch"]
+    deployment: str = Field(min_length=1)
+    # Strategic merge patch applied to the Deployment; undone with `kubectl rollout undo`.
+    patch: dict[str, Any]
+
+    def describe(self) -> str:
+        return f"patch of deployment/{self.deployment}"
+
+
+Fault = Annotated[ChaosFault | FlagFault | PatchFault, Field(discriminator="type")]
 
 
 class GroundTruth(BaseModel):
@@ -50,30 +113,7 @@ class Scenario(BaseModel):
     ground_truth: GroundTruth
     expected_alert: ExpectedAlert
     timeouts: Timeouts = Timeouts()
-    chaos: dict[str, Any]
-
-    @field_validator("chaos")
-    @classmethod
-    def _check_chaos(cls, chaos: dict[str, Any]) -> dict[str, Any]:
-        if chaos.get("apiVersion") != CHAOS_API_VERSION:
-            raise ValueError(f"chaos.apiVersion must be {CHAOS_API_VERSION}")
-        metadata = chaos.get("metadata") or {}
-        if not metadata.get("name"):
-            raise ValueError("chaos.metadata.name is required")
-        if metadata.get("namespace") != DEMO_NAMESPACE:
-            raise ValueError(f"chaos.metadata.namespace must be {DEMO_NAMESPACE}")
-        return chaos
-
-    @property
-    def chaos_name(self) -> str:
-        return self.chaos["metadata"]["name"]
-
-    @property
-    def chaos_kind(self) -> str:
-        return self.chaos["kind"]
-
-    def chaos_yaml(self) -> str:
-        return yaml.safe_dump(self.chaos, sort_keys=False)
+    fault: Fault
 
 
 def load_scenario(path: Path) -> Scenario:

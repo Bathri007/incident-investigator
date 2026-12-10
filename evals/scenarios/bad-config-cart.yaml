@@ -1,0 +1,29 @@
+id: bad-config-cart
+title: Cart deployed with a wrong Valkey address
+description: >
+  A config change points the cart service at the wrong Valkey port. The new
+  cart pod cannot reach its cache, so add-to-cart and checkout requests fail.
+
+ground_truth:
+  service: cart
+  fault_type: bad_config
+
+expected_alert:
+  alertname: HighErrorRate
+  services: [cart, frontend, checkout, frontend-proxy]
+
+timeouts:
+  alert_seconds: 360
+
+fault:
+  type: patch
+  deployment: cart
+  patch:
+    spec:
+      template:
+        spec:
+          containers:
+            - name: cart
+              env:
+                - name: VALKEY_ADDR
+                  value: valkey-cart:6380

@@ -1,0 +1,33 @@
+id: valkey-down
+title: Cart cache (Valkey) is down
+description: >
+  The valkey-cart pod stops serving (Chaos Mesh pod-failure). The cart service
+  is healthy itself but every call that needs the cache fails.
+
+ground_truth:
+  service: valkey-cart
+  fault_type: dependency_down
+
+expected_alert:
+  alertname: HighErrorRate
+  services: [cart, frontend, checkout, frontend-proxy]
+
+timeouts:
+  alert_seconds: 360
+
+fault:
+  type: chaos
+  manifest:
+    apiVersion: chaos-mesh.org/v1alpha1
+    kind: PodChaos
+    metadata:
+      name: valkey-down
+      namespace: otel-demo
+    spec:
+      action: pod-failure
+      mode: all
+      selector:
+        namespaces: [otel-demo]
+        labelSelectors:
+          opentelemetry.io/name: valkey-cart
+      duration: 10m

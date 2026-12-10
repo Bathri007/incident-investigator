@@ -11,60 +11,29 @@ Usage:
 
 import argparse
 import sys
-import time
 
 import httpx
 
-from evals.scenario import Scenario, load_all, load_by_id
-from scripts.alertmanager import FiringAlert, fetch_active_alerts, find_match
-from scripts.common import require_tools, run
-
-POLL_SECONDS = 10
-
-
-def apply_fault(scenario: Scenario) -> None:
-    run(["kubectl", "apply", "-f", "-"], stdin=scenario.chaos_yaml())
-
-
-def remove_fault(scenario: Scenario) -> None:
-    run(["kubectl", "delete", "-f", "-", "--ignore-not-found"], stdin=scenario.chaos_yaml())
-
-
-def wait_for_alert(scenario: Scenario) -> FiringAlert | None:
-    expected = scenario.expected_alert
-    deadline = time.monotonic() + scenario.timeouts.alert_seconds
-    started = time.monotonic()
-    print(
-        f"Waiting up to {scenario.timeouts.alert_seconds}s for {expected.alertname} "
-        f"on {', '.join(expected.services)} ...",
-        flush=True,
-    )
-    while time.monotonic() < deadline:
-        try:
-            match = find_match(fetch_active_alerts(), expected.alertname, expected.services)
-        except httpx.HTTPError as err:
-            print(f"  Alertmanager not reachable yet ({err.__class__.__name__}), retrying")
-            match = None
-        elapsed = int(time.monotonic() - started)
-        if match:
-            print(
-                f"  [{elapsed:>3}s] FIRING: {match.alertname} service={match.service} "
-                f"severity={match.severity} - {match.summary}"
-            )
-            return match
-        print(f"  [{elapsed:>3}s] not firing yet", flush=True)
-        time.sleep(POLL_SECONDS)
-    return None
+from evals import faults
+from evals.alertmanager import fetch_active_alerts, wait_for_alert
+from evals.scenario import load_all, load_by_id
+from scripts.common import require_tools
 
 
 def cmd_inject(scenario_id: str, wait: bool) -> int:
     require_tools("kubectl")
     scenario = load_by_id(scenario_id)
-    print(f"Injecting '{scenario.id}': {scenario.title}")
-    apply_fault(scenario)
+    print(f"Injecting '{scenario.id}': {scenario.title} ({scenario.fault.describe()})")
+    faults.inject(scenario)
     if not wait:
         return 0
-    if wait_for_alert(scenario):
+    expected = scenario.expected_alert
+    if wait_for_alert(
+        expected.alertname,
+        expected.services,
+        scenario.timeouts.alert_seconds,
+        log=lambda m: print(m, flush=True),
+    ):
         print(f"\nAlert fired. Remove the fault with: make reset SCENARIO={scenario.id}")
         return 0
     print("\nNo matching alert before the timeout. Check `make alerts` and Prometheus.")
@@ -77,8 +46,8 @@ def cmd_reset(scenario_id: str | None, reset_all: bool) -> int:
         sys.exit("Give a scenario id, or --all.")
     scenarios = load_all() if reset_all else [load_by_id(scenario_id)]
     for scenario in scenarios:
-        print(f"Removing fault '{scenario.id}' ({scenario.chaos_kind}/{scenario.chaos_name})")
-        remove_fault(scenario)
+        print(f"Removing fault '{scenario.id}' ({scenario.fault.describe()})")
+        faults.remove(scenario)
     return 0
 
 
@@ -98,7 +67,10 @@ def cmd_alerts() -> int:
 
 def cmd_list() -> int:
     for s in load_all():
-        print(f"{s.id:<18} {s.ground_truth.fault_type:<18} {s.ground_truth.service:<16} {s.title}")
+        print(
+            f"{s.id:<22} {s.fault.type:<6} {s.ground_truth.fault_type:<16} "
+            f"{s.ground_truth.service:<16} {s.title}"
+        )
     return 0
 
 

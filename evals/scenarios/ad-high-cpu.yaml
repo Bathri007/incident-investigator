@@ -1,0 +1,21 @@
+id: ad-high-cpu
+title: Ad service burns CPU
+description: >
+  The demo's adHighCpu feature flag makes the ad service run a CPU-heavy loop
+  on each request.
+
+ground_truth:
+  service: ad
+  fault_type: cpu_saturation
+
+expected_alert:
+  alertname: HighCPU
+  services: [ad]
+
+timeouts:
+  alert_seconds: 360
+
+fault:
+  type: flag
+  flag: adHighCpu
+  variant: "on"

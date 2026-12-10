@@ -17,22 +17,24 @@ expected_alert:
 timeouts:
   alert_seconds: 360
 
-chaos:
-  apiVersion: chaos-mesh.org/v1alpha1
-  kind: NetworkChaos
-  metadata:
-    name: latency-product-catalog
-    namespace: otel-demo
-  spec:
-    action: delay
-    mode: all
-    selector:
-      namespaces: [otel-demo]
-      labelSelectors:
-        opentelemetry.io/name: product-catalog
-    delay:
-      latency: 600ms
-      jitter: 50ms
-      correlation: "0"
-    direction: to
-    duration: 10m
+fault:
+  type: chaos
+  manifest:
+    apiVersion: chaos-mesh.org/v1alpha1
+    kind: NetworkChaos
+    metadata:
+      name: latency-product-catalog
+      namespace: otel-demo
+    spec:
+      action: delay
+      mode: all
+      selector:
+        namespaces: [otel-demo]
+        labelSelectors:
+          opentelemetry.io/name: product-catalog
+      delay:
+        latency: 600ms
+        jitter: 50ms
+        correlation: "0"
+      direction: to
+      duration: 10m

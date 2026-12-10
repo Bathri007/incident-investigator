@@ -1,0 +1,33 @@
+id: db-down
+title: Product database is down
+description: >
+  The astronomy-db Postgres pod stops serving (Chaos Mesh pod-failure).
+  product-catalog cannot load products, so most shop pages fail.
+
+ground_truth:
+  service: astronomy-db
+  fault_type: dependency_down
+
+expected_alert:
+  alertname: HighErrorRate
+  services: [product-catalog, frontend, recommendation, checkout, frontend-proxy]
+
+timeouts:
+  alert_seconds: 360
+
+fault:
+  type: chaos
+  manifest:
+    apiVersion: chaos-mesh.org/v1alpha1
+    kind: PodChaos
+    metadata:
+      name: db-down
+      namespace: otel-demo
+    spec:
+      action: pod-failure
+      mode: all
+      selector:
+        namespaces: [otel-demo]
+        labelSelectors:
+          opentelemetry.io/name: astronomy-db
+      duration: 10m

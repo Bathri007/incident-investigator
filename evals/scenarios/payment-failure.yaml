@@ -1,0 +1,21 @@
+id: payment-failure
+title: Payment service rejects every charge
+description: >
+  The demo's paymentFailure feature flag makes the payment service fail all
+  charge requests. Checkouts fail, the rest of the shop works.
+
+ground_truth:
+  service: payment
+  fault_type: app_error
+
+expected_alert:
+  alertname: HighErrorRate
+  services: [payment, checkout, frontend, frontend-proxy]
+
+timeouts:
+  alert_seconds: 360
+
+fault:
+  type: flag
+  flag: paymentFailure
+  variant: 100%
