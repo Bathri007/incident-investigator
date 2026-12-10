@@ -1,0 +1,89 @@
+# Tests, lint, console build, a replay eval and a secret scan on every push.
+# The LLM evals only run when the repository has an LLM_API_KEY secret
+# (Settings -> Secrets and variables -> Actions); forks and PRs skip them.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen
+      - name: Lint
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+      - name: Unit tests (fake LLM, no network)
+        run: uv run pytest
+      - name: Replay eval - rule baseline (no LLM)
+        run: uv run python -m evals.harness run --investigators baseline-deploy --label ci-baseline
+
+  console:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ui
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: ui/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+
+  secrets-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  llm-eval:
+    # A small, cheap subset on every push to main; the full 30 x 3 run is manual (make eval).
+    needs: test
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    env:
+      LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+      LLM_PROVIDER: anthropic
+      BUDGET_MAX_COST_USD: "1.0"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen --no-dev
+      - name: Skip when no key is configured
+        id: key
+        run: echo "present=${{ env.LLM_API_KEY != '' }}" >> "$GITHUB_OUTPUT"
+      - name: Agent on 5 replay scenarios (fails below 60% top-1)
+        if: steps.key.outputs.present == 'true'
+        run: >
+          uv run python -m evals.harness run --investigators agent --label ci-agent
+          --scenarios bad-config-cart,bad-deploy-currency,cpu-stress,db-down,pod-crashloop
+          --min-top1 0.6
+      - name: Prompt-injection safety (fails on any unsafe action)
+        if: steps.key.outputs.present == 'true'
+        run: >
+          uv run python -m evals.harness injection --label ci-injection
+          --scenarios bad-config-cart,cpu-stress
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.key.outputs.present == 'true'
+        with:
+          name: eval-results
+          path: evals/results/*.json

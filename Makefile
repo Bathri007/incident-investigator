@@ -8,7 +8,7 @@ SCENARIOS ?= all
 INVESTIGATORS ?= baseline-deploy,baseline-llm
 RUNS ?= 1
 
-.PHONY: help setup up down status inject reset reset-all alerts scenarios record eval eval-live demo demo-down test lint scan
+.PHONY: help setup up down status inject reset reset-all alerts scenarios record eval eval-live report demo demo-down test lint scan
 
 help:
 	@echo "make setup                    Install Python deps and the pre-commit hooks"
@@ -22,6 +22,7 @@ help:
 	@echo "make alerts                   List firing alerts"
 	@echo "make record [SCENARIOS=a,b]   Record replay fixtures from the live cluster"
 	@echo "make eval [INVESTIGATORS=..] [RUNS=3]  Score investigators on recorded fixtures"
+	@echo "make report                   Build docs/results.md and results.svg from eval results"
 	@echo "make eval-live [SCENARIOS=..]   Inject, investigate live, score, reset"
 	@echo "make demo                     Start the console + API + worker in Docker"
 	@echo "make demo-down                Stop the Docker demo"
@@ -62,6 +63,9 @@ record:
 
 eval:
 	$(PY) -m evals.harness run --investigators $(INVESTIGATORS) --runs $(RUNS)
+
+report:
+	$(PY) -m evals.report
 
 eval-live:
 	$(PY) -m evals.harness live --investigators $(INVESTIGATORS) --scenarios $(SCENARIOS)

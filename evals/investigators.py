@@ -1,4 +1,8 @@
-"""Named investigators the harness can run. Each takes (alert, backend) -> Diagnosis."""
+"""Named investigators the harness can run. Each takes (alert, backend) -> Diagnosis.
+
+Add "@<model>" to an LLM investigator to compare models on the same fixtures:
+  --investigators agent@claude-opus-5-5,agent@claude-sonnet-5-5,agent@claude-haiku-5-5
+"""
 
 from collections.abc import Callable
 
@@ -16,19 +20,34 @@ INVESTIGATORS = {
 }
 
 
+def _llm_for(model: str):
+    from agent.llm import AnthropicLLM, get_llm
+    from scripts.common import setting
+
+    if not model:
+        return get_llm()
+    return AnthropicLLM(
+        model=model, api_key=setting("LLM_API_KEY", ""), effort=setting("LLM_EFFORT", "")
+    )
+
+
 def build_investigator(name: str) -> Investigator:
-    if name == "baseline-deploy":
+    base, _, model = name.partition("@")
+    if base not in INVESTIGATORS:
+        raise ValueError(f"unknown investigator {name}")
+    if model and base in {"baseline-deploy", "agent-ollama"}:
+        raise ValueError(f"{base} does not use a Claude model; drop the @{model}")
+    if base == "baseline-deploy":
         from agent.baselines import latest_deploy_rule
 
         return latest_deploy_rule
-    if name == "baseline-llm":
+    if base == "baseline-llm":
         from agent.baselines import single_llm_call
-        from agent.llm import get_llm
 
-        llm = get_llm()
+        llm = _llm_for(model)
         return lambda alert, backend: single_llm_call(alert, backend, llm)
-    if name in {"agent", "agent-nomem", "agent-ollama"}:
-        from agent.runner import eval_investigator
+    from agent.runner import eval_investigator
 
+    if base == "agent-ollama":
         return eval_investigator(name)
-    raise ValueError(f"unknown investigator {name}")
+    return eval_investigator(name, _llm_for(model))

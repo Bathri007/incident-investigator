@@ -61,20 +61,25 @@ def investigate(
     return diagnosis, final
 
 
-def eval_investigator(name: str):
-    """The harness calls this: (alert, backend) -> Diagnosis."""
-    if name == "agent-ollama":
-        llm: LLM = OllamaLLM(
+def eval_investigator(name: str, llm: LLM | None = None):
+    """The harness calls this: (alert, backend) -> Diagnosis.
+
+    `name` may carry a model after "@" (agent@claude-sonnet-5-5); the caller then
+    passes that model as `llm`.
+    """
+    base = name.split("@", 1)[0]
+    if llm is None and base == "agent-ollama":
+        llm = OllamaLLM(
             model=setting("OLLAMA_MODEL", ""),
             base_url=setting("OLLAMA_BASE_URL", "http://localhost:11434"),
         )
-    else:
+    elif llm is None:
         llm = get_llm()
     runbooks = RunbookIndex.load()
 
     def run(alert: Alert, backend: ToolBackend) -> Diagnosis:
         # Fresh seeded memory per run, so runs do not learn from each other.
-        memory = None if name == "agent-nomem" else seeded_memory_store()
+        memory = None if base == "agent-nomem" else seeded_memory_store()
         # The harness sets eval_label ("service/fault_type") so memory can hide past
         # incidents with the same answer. The agent itself never sees the label.
         label = getattr(backend, "eval_label", "")

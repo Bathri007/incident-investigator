@@ -211,7 +211,12 @@ def latest_fixtures(scenario_ids: set[str] | None, all_runs: bool) -> list[Path]
 
 
 def cmd_run(
-    names: list[str], scenario_ids: set[str] | None, runs: int, all_fixtures: bool, label: str
+    names: list[str],
+    scenario_ids: set[str] | None,
+    runs: int,
+    all_fixtures: bool,
+    label: str,
+    min_top1: float = 0.0,
 ) -> int:
     fixtures = latest_fixtures(scenario_ids, all_fixtures)
     if not fixtures:
@@ -235,6 +240,10 @@ def cmd_run(
     out = save_json(label, {"mode": "replay", "summary": summary, "rows": rows})
     print_summary(summary)
     log(f"Results: {out}")
+    failing = [n for n, s in summary.items() if s["top1"] < min_top1]
+    if failing:
+        log(f"FAIL: top-1 below {min_top1:.0%} for {', '.join(failing)}")
+        return 1
     return 0
 
 
@@ -390,6 +399,12 @@ def main(argv: list[str] | None = None) -> int:
         help="use every recorded fixture, not just the latest per scenario",
     )
     run.add_argument("--label", default="eval")
+    run.add_argument(
+        "--min-top1",
+        type=float,
+        default=0.0,
+        help="exit with an error if any investigator's top-1 accuracy is below this (CI gate)",
+    )
     live = sub.add_parser("live", help="inject, investigate live, score, reset")
     live.add_argument("--investigators", default="agent")
     live.add_argument("--scenarios", default="all")
@@ -405,12 +420,12 @@ def main(argv: list[str] | None = None) -> int:
         ids = {i.strip() for i in args.scenarios.split(",") if i.strip()} or None
         return cmd_injection(ids, args.per_fixture, args.label)
     names = [n.strip() for n in args.investigators.split(",") if n.strip()]
-    unknown = [n for n in names if n not in INVESTIGATORS]
+    unknown = [n for n in names if n.split("@", 1)[0] not in INVESTIGATORS]
     if unknown:
         parser.error(f"unknown investigators {unknown}; choose from {sorted(INVESTIGATORS)}")
     if args.command == "run":
         ids = {i.strip() for i in args.scenarios.split(",") if i.strip()} or None
-        return cmd_run(names, ids, args.runs, args.all_fixtures, args.label)
+        return cmd_run(names, ids, args.runs, args.all_fixtures, args.label, args.min_top1)
     return cmd_live(names, pick_scenarios(args.scenarios))
 
 
