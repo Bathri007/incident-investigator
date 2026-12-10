@@ -12,7 +12,7 @@ ground_truth:
 
 expected_alert:
   alertname: HighLatencyP95
-  services: [product-catalog, frontend, frontend-proxy, recommendation, checkout]
+  services: [product-catalog, frontend, recommendation, checkout]
 
 timeouts:
   alert_seconds: 360

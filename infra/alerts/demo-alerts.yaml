@@ -4,6 +4,9 @@
 #
 # Thresholds are first guesses for a single-node kind cluster and will be
 # tuned against real baseline numbers.
+#
+# Latency ignores frontend-proxy, flagd and load-generator: their long-lived
+# streams and client-side spans are slow even when nothing is wrong.
 apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
 metadata:
@@ -64,7 +67,7 @@ spec:
           expr: |
             histogram_quantile(0.95,
               sum by (le, service_name) (
-                rate(traces_span_metrics_duration_milliseconds_bucket{span_kind="SPAN_KIND_SERVER"}[2m])
+                rate(traces_span_metrics_duration_milliseconds_bucket{span_kind="SPAN_KIND_SERVER", service_name!~"frontend-proxy|flagd|load-generator"}[5m])
               )
             ) > 1000
           for: 1m
@@ -77,9 +80,9 @@ spec:
         - alert: HighErrorRate
           expr: |
             (
-              sum by (service_name) (rate(traces_span_metrics_calls_total{span_kind="SPAN_KIND_SERVER", status_code="STATUS_CODE_ERROR"}[2m]))
+              sum by (service_name) (rate(traces_span_metrics_calls_total{span_kind="SPAN_KIND_SERVER", status_code="STATUS_CODE_ERROR", service_name!="load-generator"}[5m]))
               /
-              sum by (service_name) (rate(traces_span_metrics_calls_total{span_kind="SPAN_KIND_SERVER"}[2m]))
+              sum by (service_name) (rate(traces_span_metrics_calls_total{span_kind="SPAN_KIND_SERVER", service_name!="load-generator"}[5m]))
             ) > 0.10
           for: 1m
           labels:
