@@ -121,7 +121,11 @@ def cmd_record(scenarios: list[Scenario], runs: int) -> int:
                     f"({fixture['failed_calls']} failed calls)"
                 )
 
-            report.append(run_fault(scenario, save))
+            try:
+                report.append(run_fault(scenario, save))
+            except RuntimeError as err:  # a bad manifest must not stop the whole batch
+                log(f"  FAILED {scenario.id}: {err}")
+                report.append({"scenario": scenario.id, "alert_fired": False, "error": str(err)})
     out = save_json("recording", {"recordings": report})
     fired = sum(r["alert_fired"] for r in report)
     log(f"Recorded {fired}/{len(report)} runs. Log: {out}")
