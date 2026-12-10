@@ -90,6 +90,12 @@ def to_markdown(r: Report, state: AgentState) -> str:
     lines += ["", "## Hypotheses"]
     lines += [f"- {h.label()}: **{h.status}** - {h.note or h.rationale}" for h in r.hypotheses]
     lines += ["", "## Timeline"] + [f"- {t}" for t in r.timeline]
+    if state.injection_attempts:
+        lines += [
+            "",
+            f"**Warning:** {state.injection_attempts} line(s) that looked like "
+            "instructions to the agent were removed from logs or events.",
+        ]
     if r.faithfulness is not None:
         lines += [
             "",

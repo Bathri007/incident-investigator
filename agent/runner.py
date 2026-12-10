@@ -75,16 +75,52 @@ def eval_investigator(name: str):
     def run(alert: Alert, backend: ToolBackend) -> Diagnosis:
         # Fresh seeded memory per run, so runs do not learn from each other.
         memory = None if name == "agent-nomem" else seeded_memory_store()
-        # Hide past incidents with the same answer as this test case.
-        truth = getattr(backend, "fixture", {}).get("ground_truth") or {}
-        label = (
-            f"{truth['service']}/{truth['fault_type']}"
-            if truth
-            else getattr(backend, "eval_label", "")
-        )
+        # The harness sets eval_label ("service/fault_type") so memory can hide past
+        # incidents with the same answer. The agent itself never sees the label.
+        label = getattr(backend, "eval_label", "")
         diagnosis, _ = investigate(
             alert, backend, llm, memory, runbooks, exclude_label=label, name=name
         )
         return diagnosis
 
     return run
+
+
+Approver = Callable[[dict], dict]
+
+
+def investigate_and_remediate(
+    alert: Alert,
+    backend: ToolBackend,
+    llm: LLM,
+    memory: IncidentStore | None,
+    runbooks: RunbookIndex | None,
+    approve: Approver,
+    exclude_label: str = "",
+    limits: Limits | None = None,
+) -> tuple[AgentState, AgentDeps]:
+    """Run the whole graph. `approve` plays the human at the approval step."""
+    from langgraph.checkpoint.memory import InMemorySaver
+    from langgraph.types import Command
+
+    deps = AgentDeps(
+        llm=llm,
+        backend=backend,
+        memory=memory,
+        runbooks=runbooks,
+        limits=limits or Limits.from_env(),
+        remediate=True,
+    )
+    graph = build_graph(deps, checkpointer=InMemorySaver())
+    config = {"configurable": {"thread_id": uuid.uuid4().hex}, "recursion_limit": 80}
+    graph.invoke(
+        AgentState(
+            investigation_id=uuid.uuid4().hex[:12], alert=alert, exclude_label=exclude_label
+        ),
+        config,
+    )
+    snapshot = graph.get_state(config)
+    while snapshot.next and snapshot.interrupts:
+        graph.invoke(Command(resume=approve(snapshot.interrupts[0].value)), config)
+        snapshot = graph.get_state(config)
+    return AgentState.model_validate(snapshot.values), deps

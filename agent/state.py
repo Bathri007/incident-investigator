@@ -75,6 +75,7 @@ class AgentState(BaseModel):
     batches: int = 0  # how many times hypotheses were generated
     evidence: list[Evidence] = Field(default_factory=list)
     memory_notes: list[str] = Field(default_factory=list)
+    injection_attempts: int = 0  # untrusted lines removed by the injection guardrail
 
     claims: list[Claim] = Field(default_factory=list)
     root_cause_summary: str = ""

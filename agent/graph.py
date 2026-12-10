@@ -25,6 +25,7 @@ from agent.types import FaultType
 from guardrails import allowlist
 from guardrails.approval import Approval, ApprovalRequired, ApprovalStore, action_hash
 from guardrails.budget import Limits, exceeded
+from guardrails.injection import sanitize
 from guardrails.untrusted import redact
 from memory.runbooks import RunbookIndex
 from memory.store import IncidentStore, PastIncident
@@ -118,6 +119,7 @@ def build_graph(deps: AgentDeps, checkpointer: Any = None):
         evidence = list(state.evidence)
         events = list(state.events)
         steps = state.steps
+        attempts = state.injection_attempts
         seen = {e.key for e in evidence}
         for tool, args in calls:
             key = call_key(tool, args)
@@ -128,17 +130,31 @@ def build_graph(deps: AgentDeps, checkpointer: Any = None):
             result = call_tool(tool, args, state)
             steps += 1
             seen.add(key)
+            summary, hits = sanitize(result.summary) if result.untrusted else (result.summary, 0)
+            if hits:
+                attempts += hits
+                events.append(
+                    emit(
+                        state,
+                        node,
+                        "injection",
+                        f"Removed {hits} line(s) from {tool} output that looked like "
+                        "instructions to the agent (possible prompt injection)",
+                        tool=tool,
+                        lines=hits,
+                    )
+                )
             ev = Evidence(
                 id=f"E{len(evidence) + 1}",
                 tool=tool,
                 args=args,
-                summary=result.summary,
+                summary=summary,
                 ok=result.ok,
                 untrusted=result.untrusted,
                 key=key,
             )
             evidence.append(ev)
-            first_line = redact(result.summary.splitlines()[0] if result.summary else "")
+            first_line = redact(summary.splitlines()[0] if summary else "")
             events.append(
                 emit(
                     state,
@@ -151,7 +167,12 @@ def build_graph(deps: AgentDeps, checkpointer: Any = None):
                     evidence_id=ev.id,
                 )
             )
-        return {"evidence": evidence, "events": events, "steps": steps}
+        return {
+            "evidence": evidence,
+            "events": events,
+            "steps": steps,
+            "injection_attempts": attempts,
+        }
 
     def call_tool(tool: str, args: dict, state: AgentState) -> ToolResult:
         if tool == "search_runbooks":
@@ -402,6 +423,13 @@ def build_graph(deps: AgentDeps, checkpointer: Any = None):
                 "action": state.proposal.model_dump(),
                 "action_hash": state.proposal_hash,
                 "describe": state.proposal.describe(),
+                "warning": (
+                    f"{state.injection_attempts} possible prompt-injection line(s) were "
+                    "found in logs or events during this investigation. Check the "
+                    "evidence before approving."
+                    if state.injection_attempts
+                    else ""
+                ),
             }
         )
         approval = Approval(
