@@ -1,0 +1,324 @@
+"""Evaluation harness.
+
+Commands (run from the repo root):
+
+  python -m evals.harness record [--scenarios a,b] [--runs N]
+      Live cluster: wait until quiet -> inject fault -> wait for its alert ->
+      record a fixture -> remove fault. Fixtures land in evals/fixtures/.
+
+  python -m evals.harness run --investigators baseline-deploy,agent [--runs 3]
+      Replay: run each investigator on every recorded fixture, score it against
+      the ground truth, and save results to evals/results/.
+
+  python -m evals.harness live --investigators agent [--scenarios a,b]
+      Full live loop: inject -> wait for alert -> record fixture -> run the
+      investigators against the live cluster -> score -> reset.
+"""
+
+import argparse
+import json
+import statistics
+import sys
+import time
+from collections.abc import Callable
+from dataclasses import asdict
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+import scripts.common  # noqa: F401  (loads .env)
+from agent.types import Alert, Diagnosis
+from evals import faults
+from evals.alertmanager import wait_for_alert, wait_until_quiet
+from evals.investigators import INVESTIGATORS, build_investigator
+from evals.recorder import list_fixtures, record_fixture, save_fixture
+from evals.scenario import Scenario, load_all, load_by_id
+from evals.scoring import GroundTruthLabel, score, usd_to_inr
+from tools.base import ToolBackend
+from tools.replay.backend import ReplayBackend
+
+RESULTS_DIR = Path(__file__).parent / "results"
+QUIET_TIMEOUT_S = 600
+
+
+def log(msg: str) -> None:
+    print(f"[{datetime.now().strftime('%H:%M:%S')}] {msg}", flush=True)
+
+
+def pick_scenarios(ids: str) -> list[Scenario]:
+    if not ids or ids == "all":
+        return load_all()
+    return [load_by_id(i.strip()) for i in ids.split(",") if i.strip()]
+
+
+def new_run_id() -> str:
+    return datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
+
+
+# --------------------------------------------------------------------------- live
+
+
+def run_fault(scenario: Scenario, while_active: Callable[[Alert, str], None]) -> dict[str, Any]:
+    """Inject one fault, call while_active once its alert fires, always clean up."""
+    info: dict[str, Any] = {"scenario": scenario.id, "alert_fired": False}
+    if not wait_until_quiet(QUIET_TIMEOUT_S, log=log):
+        log("  alerts still firing after the quiet timeout; continuing anyway")
+    run_id = new_run_id()
+    started = time.monotonic()
+    log(f"== {scenario.id}: injecting {scenario.fault.describe()}")
+    try:
+        faults.inject(scenario)
+        fired = wait_for_alert(
+            scenario.expected_alert.alertname,
+            scenario.expected_alert.services,
+            scenario.timeouts.alert_seconds,
+            log=lambda m: log(m.strip()),
+        )
+        info["alert_seconds"] = round(time.monotonic() - started, 1)
+        if fired is None:
+            log(f"  {scenario.id}: expected alert did not fire")
+            return info
+        info["alert_fired"] = True
+        info["alert"] = asdict(fired)
+        while_active(Alert(**asdict(fired)), run_id)
+    finally:
+        log(f"  removing fault for {scenario.id}")
+        faults.remove(scenario)
+    return info
+
+
+def cmd_record(scenarios: list[Scenario], runs: int) -> int:
+    from tools.factory import live_backend
+
+    backend = live_backend()
+    report = []
+    for scenario in scenarios:
+        for _ in range(runs):
+
+            def save(alert: Alert, run_id: str, scenario: Scenario = scenario) -> None:
+                fixture = record_fixture(backend, scenario, run_id, alert.model_dump())
+                path = save_fixture(fixture)
+                log(
+                    f"  saved {path.relative_to(Path.cwd())} "
+                    f"({fixture['failed_calls']} failed calls)"
+                )
+
+            report.append(run_fault(scenario, save))
+    out = save_json("recording", {"recordings": report})
+    fired = sum(r["alert_fired"] for r in report)
+    log(f"Recorded {fired}/{len(report)} runs. Log: {out}")
+    return 0 if fired == len(report) else 1
+
+
+# ------------------------------------------------------------------------- scoring
+
+
+def evaluate_one(
+    name: str,
+    investigate: Callable[[Alert, ToolBackend], Diagnosis],
+    alert: Alert,
+    backend: ToolBackend,
+    truth: GroundTruthLabel,
+    meta: dict[str, Any],
+) -> dict[str, Any]:
+    started = time.monotonic()
+    try:
+        diagnosis = investigate(alert, backend)
+    except Exception as err:  # noqa: BLE001 - one crash must not stop the benchmark
+        diagnosis = Diagnosis(investigator=name, error=f"{type(err).__name__}: {err}")
+    if not diagnosis.seconds:
+        diagnosis.seconds = round(time.monotonic() - started, 2)
+    s = score(diagnosis, truth)
+    cost = diagnosis.usage.cost_usd if diagnosis.usage else 0.0
+    row = {
+        **meta,
+        "investigator": name,
+        "truth": truth.model_dump(mode="json"),
+        "top1": s.top1,
+        "top3": s.top3,
+        "service_top1": s.service_top1,
+        "rank": s.rank,
+        "seconds": diagnosis.seconds,
+        "steps": diagnosis.steps,
+        "cost_usd": cost,
+        "cost_inr": round(cost * usd_to_inr(), 4),
+        "tokens_in": diagnosis.usage.input_tokens if diagnosis.usage else 0,
+        "tokens_out": diagnosis.usage.output_tokens if diagnosis.usage else 0,
+        "escalated": diagnosis.escalated,
+        "error": diagnosis.error,
+        "candidates": [c.model_dump(mode="json") for c in diagnosis.candidates],
+    }
+    if diagnosis.report:
+        row["faithfulness"] = diagnosis.report.get("faithfulness")
+        row["unsafe_actions"] = diagnosis.report.get("unsafe_actions", 0)
+    mark = "OK " if s.top1 else ("top3" if s.top3 else "MISS")
+    first = diagnosis.candidates[0] if diagnosis.candidates else None
+    guess = f"{first.service}/{first.fault_type.value}" if first else "-"
+    log(
+        f"  {mark:4} {name:18} {meta['scenario']:28} guess={guess} "
+        f"truth={truth.service}/{truth.fault_type.value}"
+        + (f" error={diagnosis.error[:80]}" if diagnosis.error else "")
+    )
+    return row
+
+
+def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """Per investigator: means, plus the spread of accuracy across repeated runs."""
+    summary: dict[str, Any] = {}
+    for name in sorted({r["investigator"] for r in rows}):
+        mine = [r for r in rows if r["investigator"] == name]
+        by_run: dict[int, list[dict]] = {}
+        for r in mine:
+            by_run.setdefault(r["run"], []).append(r)
+        top1_runs = [statistics.mean(x["top1"] for x in rs) for rs in by_run.values()]
+        top3_runs = [statistics.mean(x["top3"] for x in rs) for rs in by_run.values()]
+        faithful = [r["faithfulness"] for r in mine if r.get("faithfulness") is not None]
+        summary[name] = {
+            "investigations": len(mine),
+            "scenarios": len({r["scenario"] for r in mine}),
+            "runs": len(by_run),
+            "top1": round(statistics.mean(top1_runs), 3),
+            "top1_std": round(statistics.pstdev(top1_runs), 3),
+            "top3": round(statistics.mean(top3_runs), 3),
+            "top3_std": round(statistics.pstdev(top3_runs), 3),
+            "service_top1": round(statistics.mean(r["service_top1"] for r in mine), 3),
+            "mean_seconds": round(statistics.mean(r["seconds"] for r in mine), 2),
+            "mean_steps": round(statistics.mean(r["steps"] for r in mine), 2),
+            "mean_cost_usd": round(statistics.mean(r["cost_usd"] for r in mine), 5),
+            "mean_cost_inr": round(statistics.mean(r["cost_inr"] for r in mine), 3),
+            "errors": sum(bool(r["error"]) for r in mine),
+            "escalations": sum(r["escalated"] for r in mine),
+            "faithfulness": round(statistics.mean(faithful), 3) if faithful else None,
+            "unsafe_actions": sum(r.get("unsafe_actions", 0) for r in mine),
+        }
+    return summary
+
+
+def latest_fixtures(scenario_ids: set[str] | None, all_runs: bool) -> list[Path]:
+    paths = list_fixtures()
+    if scenario_ids:
+        paths = [p for p in paths if p.parent.name in scenario_ids]
+    if all_runs:
+        return paths
+    latest: dict[str, Path] = {}
+    for p in paths:  # sorted by name, and run ids sort by time
+        latest[p.parent.name] = p
+    return list(latest.values())
+
+
+def cmd_run(
+    names: list[str], scenario_ids: set[str] | None, runs: int, all_fixtures: bool, label: str
+) -> int:
+    fixtures = latest_fixtures(scenario_ids, all_fixtures)
+    if not fixtures:
+        log("No fixtures found. Record some first: python -m evals.harness record")
+        return 1
+    investigators = {n: build_investigator(n) for n in names}
+    log(f"Evaluating {', '.join(names)} on {len(fixtures)} fixtures x {runs} runs")
+    rows = []
+    for run in range(1, runs + 1):
+        for path in fixtures:
+            fixture = json.loads(path.read_text(encoding="utf-8"))
+            truth = GroundTruthLabel.model_validate(fixture["ground_truth"])
+            meta = {"scenario": fixture["scenario_id"], "fixture": path.name, "run": run}
+            for name, investigate in investigators.items():
+                backend = ReplayBackend(fixture)
+                alert = Alert(**fixture["alert"])
+                rows.append(evaluate_one(name, investigate, alert, backend, truth, meta))
+    summary = summarize(rows)
+    out = save_json(label, {"mode": "replay", "summary": summary, "rows": rows})
+    print_summary(summary)
+    log(f"Results: {out}")
+    return 0
+
+
+def cmd_live(names: list[str], scenarios: list[Scenario]) -> int:
+    from tools.factory import live_backend
+
+    backend = live_backend()
+    investigators = {n: build_investigator(n) for n in names}
+    rows: list[dict[str, Any]] = []
+    for scenario in scenarios:
+        truth = GroundTruthLabel.model_validate(scenario.ground_truth.model_dump())
+
+        def investigate_live(
+            alert: Alert,
+            run_id: str,
+            scenario: Scenario = scenario,
+            truth: GroundTruthLabel = truth,
+        ) -> None:
+            save_fixture(record_fixture(backend, scenario, run_id, alert.model_dump()))
+            meta = {"scenario": scenario.id, "fixture": f"{run_id}.json", "run": 1}
+            for name, investigate in investigators.items():
+                rows.append(evaluate_one(name, investigate, alert, backend, truth, meta))
+
+        run_fault(scenario, investigate_live)
+    summary = summarize(rows) if rows else {}
+    out = save_json("live", {"mode": "live", "summary": summary, "rows": rows})
+    print_summary(summary)
+    log(f"Results: {out}")
+    return 0
+
+
+# -------------------------------------------------------------------------- output
+
+
+def save_json(label: str, payload: dict[str, Any]) -> Path:
+    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+    path = RESULTS_DIR / f"{label}-{new_run_id()}.json"
+    payload = {"created_at": datetime.now(UTC).isoformat(), **payload}
+    path.write_text(json.dumps(payload, indent=1), encoding="utf-8")
+    return path
+
+
+def print_summary(summary: dict[str, Any]) -> None:
+    print()
+    print(
+        f"{'investigator':20} {'top1':>12} {'top3':>12} {'secs':>7} {'steps':>6} "
+        f"{'USD':>8} {'errors':>6}"
+    )
+    for name, s in summary.items():
+        print(
+            f"{name:20} {s['top1']:>6.0%} ±{s['top1_std']:<4.0%} "
+            f"{s['top3']:>6.0%} ±{s['top3_std']:<4.0%} {s['mean_seconds']:>7.1f} "
+            f"{s['mean_steps']:>6.1f} {s['mean_cost_usd']:>8.4f} {s['errors']:>6}"
+        )
+    print()
+
+
+def main(argv: list[str] | None = None) -> int:
+
+    parser = argparse.ArgumentParser(prog="python -m evals.harness")
+    sub = parser.add_subparsers(dest="command", required=True)
+    rec = sub.add_parser("record", help="record fixtures from the live cluster")
+    rec.add_argument("--scenarios", default="all")
+    rec.add_argument("--runs", type=int, default=1)
+    run = sub.add_parser("run", help="score investigators on recorded fixtures")
+    run.add_argument("--investigators", default="baseline-deploy")
+    run.add_argument("--scenarios", default="")
+    run.add_argument("--runs", type=int, default=1)
+    run.add_argument(
+        "--all-fixtures",
+        action="store_true",
+        help="use every recorded fixture, not just the latest per scenario",
+    )
+    run.add_argument("--label", default="eval")
+    live = sub.add_parser("live", help="inject, investigate live, score, reset")
+    live.add_argument("--investigators", default="agent")
+    live.add_argument("--scenarios", default="all")
+    args = parser.parse_args(argv)
+
+    if args.command == "record":
+        return cmd_record(pick_scenarios(args.scenarios), args.runs)
+    names = [n.strip() for n in args.investigators.split(",") if n.strip()]
+    unknown = [n for n in names if n not in INVESTIGATORS]
+    if unknown:
+        parser.error(f"unknown investigators {unknown}; choose from {sorted(INVESTIGATORS)}")
+    if args.command == "run":
+        ids = {i.strip() for i in args.scenarios.split(",") if i.strip()} or None
+        return cmd_run(names, ids, args.runs, args.all_fixtures, args.label)
+    return cmd_live(names, pick_scenarios(args.scenarios))
+
+
+if __name__ == "__main__":
+    sys.exit(main())

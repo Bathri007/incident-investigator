@@ -9,28 +9,18 @@ Three kinds of fault:
 - patch: a change to a Deployment (bad config, bad image, low memory limit)
 """
 
-from enum import StrEnum
 from pathlib import Path
 from typing import Annotated, Any, Literal
 
 import yaml
 from pydantic import BaseModel, Field, field_validator
 
+from agent.types import FaultType
+
 SCENARIO_DIR = Path(__file__).parent / "scenarios"
 
 CHAOS_API_VERSION = "chaos-mesh.org/v1alpha1"
 DEMO_NAMESPACE = "otel-demo"
-
-
-class FaultType(StrEnum):
-    CPU_SATURATION = "cpu_saturation"
-    POD_CRASH_LOOP = "pod_crash_loop"
-    NETWORK_LATENCY = "network_latency"
-    MEMORY_LEAK_OOM = "memory_leak_oom"
-    BAD_CONFIG = "bad_config"
-    BAD_DEPLOY = "bad_deploy"
-    DEPENDENCY_DOWN = "dependency_down"
-    APP_ERROR = "app_error"
 
 
 class ChaosFault(BaseModel):

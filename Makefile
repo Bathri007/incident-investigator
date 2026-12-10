@@ -4,8 +4,11 @@
 
 PY := uv run python
 SCENARIO ?=
+SCENARIOS ?= all
+INVESTIGATORS ?= baseline-deploy,baseline-llm
+RUNS ?= 1
 
-.PHONY: help setup up down status inject reset reset-all alerts scenarios test lint scan
+.PHONY: help setup up down status inject reset reset-all alerts scenarios record eval eval-live test lint scan
 
 help:
 	@echo "make setup                    Install Python deps and the pre-commit hooks"
@@ -17,6 +20,9 @@ help:
 	@echo "make reset SCENARIO=<id>      Remove a fault"
 	@echo "make reset-all                Remove every fault"
 	@echo "make alerts                   List firing alerts"
+	@echo "make record [SCENARIOS=a,b]   Record replay fixtures from the live cluster"
+	@echo "make eval [INVESTIGATORS=..] [RUNS=3]  Score investigators on recorded fixtures"
+	@echo "make eval-live [SCENARIOS=..]   Inject, investigate live, score, reset"
 	@echo "make test                     Run the test suite"
 	@echo "make lint                     Run ruff"
 	@echo "make scan                     Scan the repo and git history for secrets"
@@ -48,6 +54,15 @@ reset-all:
 
 alerts:
 	$(PY) -m scripts.chaos alerts
+
+record:
+	$(PY) -m evals.harness record --scenarios $(SCENARIOS)
+
+eval:
+	$(PY) -m evals.harness run --investigators $(INVESTIGATORS) --runs $(RUNS)
+
+eval-live:
+	$(PY) -m evals.harness live --investigators $(INVESTIGATORS) --scenarios $(SCENARIOS)
 
 test:
 	uv run pytest

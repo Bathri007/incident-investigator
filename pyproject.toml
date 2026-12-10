@@ -5,6 +5,7 @@ description = "An AI agent that investigates production alerts like an on-call e
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
+    "anthropic>=2.19.0",
     "httpx>=0.28",
     "pydantic>=2.10",
     "python-dotenv>=1.0",
