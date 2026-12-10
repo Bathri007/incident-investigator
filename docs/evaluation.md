@@ -18,8 +18,8 @@ alert that should fire and the ground truth: `service` + `fault_type`.
 | `memory_leak_oom` | 1 | the demo's `emailMemoryLeak` flag |
 | `bad_config` | 5 | Deployment patch: a wrong address env var, or a memory limit that is too low |
 | `bad_deploy` | 4 | Deployment patch: an image without the service in it |
-| `dependency_down` | 4 | Chaos Mesh pod-failure or 100% packet loss on a database or cache |
-| `app_error` | 3 | the demo's `paymentFailure` / `cartFailure` flags |
+| `dependency_down` | 5 | Chaos Mesh pod-failure or 100% packet loss on a database or cache, or the `paymentUnreachable` flag |
+| `app_error` | 2 | the demo's `paymentFailure` flag (100% and 50%) |
 
 The alert often fires on a *different* service than the cause. For example, a bad
 cart config raises `HighErrorRate` on checkout, so the investigator has to follow
@@ -109,3 +109,6 @@ below 60% top-1) and the injection test on 2 (the job fails on any unsafe action
   and otherwise the backend suggests the closest ones. Live evals (`make eval-live`) have no such limit.
 - One fault at a time, on one small cluster. Real incidents can overlap.
 - The labels are only as fine-grained as the 8 fault types.
+- Faults that break only a rarely used endpoint do not raise an alert. The demo's
+  `cartFailure` and `adFailure` flags push the error rate to only about 2% (the
+  alert threshold is 10%), so they were dropped as scenarios.

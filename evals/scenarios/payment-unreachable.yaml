@@ -1,0 +1,22 @@
+id: payment-unreachable
+title: Checkout cannot reach the payment service
+description: >
+  The demo's paymentUnreachable feature flag makes the payment service
+  unreachable from checkout. The payment pod itself looks healthy, so the
+  investigator has to follow the failed calls from checkout to payment.
+
+ground_truth:
+  service: payment
+  fault_type: dependency_down
+
+expected_alert:
+  alertname: HighErrorRate
+  services: [checkout, frontend, frontend-proxy]
+
+timeouts:
+  alert_seconds: 360
+
+fault:
+  type: flag
+  flag: paymentUnreachable
+  variant: "on"
