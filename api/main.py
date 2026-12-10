@@ -222,6 +222,21 @@ def create_app(
         )
         return {"status": "accepted"}
 
+    @app.get("/api/alerts")
+    def firing_alerts() -> list[dict[str, Any]]:
+        """Live mode: alerts firing now, so the console can start an investigation."""
+        if cfg.data_source != "live":
+            return []
+        from dataclasses import asdict
+
+        from evals.alertmanager import fetch_active_alerts
+
+        try:
+            alerts = fetch_active_alerts()
+        except Exception as err:  # noqa: BLE001
+            raise HTTPException(502, f"Alertmanager is not reachable: {err}") from err
+        return [asdict(a) for a in alerts if a.alertname not in {"Watchdog", "InfoInhibitor"}]
+
     @app.post("/api/alerts/alertmanager")
     def alertmanager(
         payload: dict[str, Any], request: Request, authorization: str = Header(default="")

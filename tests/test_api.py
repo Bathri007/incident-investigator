@@ -146,3 +146,35 @@ def test_unknown_scenario_rejected(setup) -> None:
     client, *_ = setup
     r = client.post("/api/investigations", json={"scenario_id": "nope"}, headers=CODE)
     assert r.status_code == 400
+
+
+def test_live_mode_lists_firing_alerts_and_starts_from_one(tmp_path, monkeypatch) -> None:
+    import evals.alertmanager as am
+
+    monkeypatch.setattr(
+        am,
+        "fetch_active_alerts",
+        lambda: am.parse_alerts(
+            [
+                {
+                    "labels": {"alertname": "HighCPU", "service": "ad", "severity": "warning"},
+                    "annotations": {"summary": "ad hot"},
+                    "startsAt": "2026-01-01T00:00:00Z",
+                },
+                {"labels": {"alertname": "Watchdog"}, "annotations": {}, "startsAt": ""},
+            ]
+        ),
+    )
+    queue = ListQueue()
+    client = TestClient(
+        create_app(
+            store=Store(sqlite_path=tmp_path / "l.db"),
+            queue=queue,
+            settings=Settings(data_source="live"),
+        )
+    )
+    alerts = client.get("/api/alerts").json()
+    assert [a["alertname"] for a in alerts] == ["HighCPU"]
+    r = client.post("/api/investigations", json={"alert": alerts[0]})
+    assert r.status_code == 200 and queue.jobs[0]["type"] == "investigate"
+    assert client.get(f"/api/investigations/{r.json()['id']}").json()["source"] == "live"

@@ -277,8 +277,10 @@ function ApprovalCard({ inv, onDone }: { inv: Investigation; onDone: () => void 
           Reject
         </button>
       </div>
-      {inv.source === "replay" && (
+      {inv.source === "replay" ? (
         <p className="small muted">Replay mode: an approved fix is simulated, nothing real changes.</p>
+      ) : (
+        <p className="warn small">Live mode: approving runs this action on the cluster.</p>
       )}
       {error && <p className="error">{error}</p>}
     </section>

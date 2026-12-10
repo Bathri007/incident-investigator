@@ -7,6 +7,7 @@ import {
   setCode,
   statusLabel,
   statusTone,
+  type Alert,
   type Health,
   type Investigation,
   type Scenario,
@@ -20,6 +21,7 @@ export default function Home() {
   const [code, setCodeState] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [firing, setFiring] = useState<Alert[]>([]);
 
   useEffect(() => {
     setCodeState(getCode());
@@ -28,18 +30,21 @@ export default function Home() {
       setScenarios(s);
       if (s.length) setPicked(s[0].id);
     }).catch(() => undefined);
-    const load = () => api.list().then(setItems).catch(() => undefined);
+    const load = () => {
+      api.list().then(setItems).catch(() => undefined);
+      api.firing().then(setFiring).catch(() => undefined);
+    };
     load();
     const timer = setInterval(load, 4000);
     return () => clearInterval(timer);
   }, []);
 
-  async function start() {
+  async function start(alert?: Alert) {
     setBusy(true);
     setError("");
     try {
       setCode(code);
-      const { id } = await api.start(picked);
+      const { id } = alert ? await api.startLive(alert) : await api.start(picked);
       window.location.assign(`/investigation/?id=${id}`);
     } catch (e) {
       setError((e as Error).message);
@@ -92,7 +97,7 @@ export default function Home() {
                 />
               </label>
             )}
-            <button className="primary" disabled={!picked || busy} onClick={start}>
+            <button className="primary" disabled={!picked || busy} onClick={() => start()}>
               {busy ? "Starting..." : "Start investigation"}
             </button>
           </div>
@@ -106,6 +111,35 @@ export default function Home() {
             The scenario name hints at the fault; the agent never sees it, only the alert and the
             telemetry.
           </p>
+        </section>
+      )}
+
+      {health?.data_source === "live" && (
+        <section className="card">
+          <h2>Firing alerts (live cluster)</h2>
+          <p className="muted small">
+            Inject a fault with <span className="mono">make inject SCENARIO=...</span>; its alert appears here
+            within a few minutes. Approved fixes run for real against the lab cluster.
+          </p>
+          {firing.length === 0 && <p className="muted">No alerts are firing.</p>}
+          <table className="list">
+            <tbody>
+              {firing.map((a) => (
+                <tr key={`${a.alertname}/${a.service}`}>
+                  <td>
+                    <span className={`sev sev-${a.severity}`}>{a.severity}</span>
+                    {a.alertname} on <span className="mono">{a.service}</span>
+                    <div className="muted small">{a.summary}</div>
+                  </td>
+                  <td>
+                    <button className="primary" disabled={busy} onClick={() => start(a)}>
+                      Investigate
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </section>
       )}
 

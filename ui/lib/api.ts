@@ -107,6 +107,12 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
 export const api = {
   health: () => call<Health>("/api/health"),
   scenarios: () => call<Scenario[]>("/api/scenarios"),
+  firing: () => call<Alert[]>("/api/alerts"),
+  startLive: (alert: Alert) =>
+    call<{ id: string }>("/api/investigations", {
+      method: "POST",
+      body: JSON.stringify({ alert }),
+    }),
   list: () => call<Investigation[]>("/api/investigations"),
   get: (id: string) => call<Investigation>(`/api/investigations/${id}`),
   start: (scenarioId: string) =>
