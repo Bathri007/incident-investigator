@@ -46,7 +46,7 @@ def test_structured_answer_usage_and_cost() -> None:
     assert result.answer.service == "ad"
     u = result.usage
     assert (u.input_tokens, u.cache_read_tokens, u.output_tokens, u.calls) == (800, 200, 150, 1)
-    assert u.cost_usd == estimate_cost("gemini-4-carbon", 800, 150, cache_read=200) > 0
+    assert u.cost_usd == estimate_cost("gemini-4-hydrogen", 800, 150, cache_read=200) > 0
     cfg = g.client.models.calls[0]["config"]
     assert cfg.response_mime_type == "application/json"
     assert cfg.system_instruction == "system text"
@@ -87,3 +87,73 @@ def test_model_suffix_picks_provider(monkeypatch) -> None:
     monkeypatch.setenv("LLM_API_KEY", "test-key")
     assert isinstance(_llm_for("gemini-3.8-flash"), GeminiLLM)
     assert isinstance(_llm_for("claude-sonnet-5-5"), AnthropicLLM)
+
+
+def quota_error(msg: str):
+    from google.genai import errors
+
+    return errors.ClientError(
+        429, {"error": {"code": 429, "message": msg, "status": "RESOURCE_EXHAUSTED"}}
+    )
+
+
+class RaisingModels(FakeModels):
+    def generate_content(self, model, contents, config):
+        item = self.replies.pop(0)
+        if isinstance(item, Exception):
+            raise item
+        return item
+
+
+def raising(replies) -> GeminiLLM:
+    g = GeminiLLM(api_key="test-key")
+    g.client = SimpleNamespace(models=RaisingModels(replies))
+    return g
+
+
+def test_retry_delay_parsing() -> None:
+    from agent.llm import _retry_delay
+
+    assert _retry_delay("Please retry in 13h42m0.47s.") == pytest.approx(49320.47)
+    assert _retry_delay("Please retry in 7.5s.") == 7.5
+    assert _retry_delay("no hint") is None
+
+
+def test_model_not_in_plan_stops() -> None:
+    from agent.llm import LLMQuotaError
+
+    err = quota_error(
+        "Quota exceeded for metric: x, limit: 0, model: gemini-4-carbon. Please retry in 13h42m0s."
+    )
+    with pytest.raises(LLMQuotaError, match="not included in your Gemini plan"):
+        raising([err]).ask_json("s", "u", Alert)
+
+
+def test_short_rate_limit_is_retried(monkeypatch) -> None:
+    import agent.llm as llm_mod
+
+    waits = []
+    monkeypatch.setattr(llm_mod.time, "sleep", waits.append)
+    g = raising([quota_error("per minute limit, limit: 10. Please retry in 4s."), reply(GOOD)])
+    assert g.ask_json("s", "u", Alert).answer.service == "ad"
+    assert waits == [5.0]
+
+
+def test_daily_cap_stops() -> None:
+    from agent.llm import LLMQuotaError
+
+    with pytest.raises(LLMQuotaError, match="resets in about 5.0 h"):
+        raising([quota_error("per day, limit: 50. Please retry in 5h0m0s.")]).ask_json(
+            "s", "u", Alert
+        )
+
+
+def test_harness_stops_on_quota_error() -> None:
+    from agent.llm import LLMQuotaError
+    from evals.harness import evaluate_one
+
+    def investigate(alert, backend):
+        raise LLMQuotaError("used up")
+
+    with pytest.raises(LLMQuotaError):
+        evaluate_one("agent", investigate, None, None, None, {})

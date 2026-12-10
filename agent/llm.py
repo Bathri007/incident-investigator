@@ -12,6 +12,7 @@ LLM_API_KEY, LLM_EFFORT, OLLAMA_BASE_URL, OLLAMA_MODEL.
 
 from __future__ import annotations
 
+import re
 import time
 from abc import ABC, abstractmethod
 from typing import TypeVar
@@ -24,7 +25,11 @@ from scripts.common import setting
 T = TypeVar("T", bound=BaseModel)
 
 DEFAULT_CLAUDE_MODEL = "claude-opus-5-5"
-DEFAULT_GEMINI_MODEL = "gemini-4-carbon"
+# Hydrogen is on the Gemini free tier; Carbon and Neon need billing turned on.
+DEFAULT_GEMINI_MODEL = "gemini-4-hydrogen"
+# Per-minute rate limits: wait and retry when Gemini asks for at most this long.
+MAX_RATE_LIMIT_WAIT_S = 90
+MAX_RATE_LIMIT_RETRIES = 6
 DEFAULT_EFFORT = "high"
 MAX_TOKENS = 16000
 
@@ -237,6 +242,23 @@ def _inline_refs(schema: dict) -> dict:
     return walk(schema)
 
 
+class LLMQuotaError(RuntimeError):
+    """The provider refused for quota or billing reasons. Retrying will not help.
+
+    Not an LLMError on purpose: the agent turns LLMErrors into escalations, but a
+    used-up quota should stop an eval run with one clear message instead.
+    """
+
+
+def _retry_delay(message: str) -> float | None:
+    """Seconds from Gemini's 'Please retry in 1h2m3.4s' hint, or None."""
+    match = re.search(r"retry in ((?:\d+h)?(?:\d+m)?(?:[\d.]+s)?)", message)
+    if not match or not match.group(1):
+        return None
+    parts = re.findall(r"([\d.]+)([hms])", match.group(1))
+    return sum(float(n) * {"h": 3600, "m": 60, "s": 1}[u] for n, u in parts)
+
+
 class GeminiLLM(LLM):
     provider = "gemini"
 
@@ -275,9 +297,7 @@ class GeminiLLM(LLM):
         usage = Usage(provider=self.provider, model=self.model, calls=0)
         prompt, last_error = user, ""
         for _attempt in range(2):  # one retry if the answer does not fit the schema
-            response = self.client.models.generate_content(
-                model=self.model, contents=prompt, config=config
-            )
+            response = self._generate(prompt, config)
             usage = usage + self._usage(response)
             candidate = (response.candidates or [None])[0]
             reason = getattr(candidate, "finish_reason", None)
@@ -298,6 +318,38 @@ class GeminiLLM(LLM):
             usage = usage.model_copy(update={"seconds": round(time.monotonic() - start, 3)})
             return LLMResult(answer=answer, usage=usage)
         raise LLMError(f"Gemini answer did not match the schema: {last_error}")
+
+    def _generate(self, prompt: str, config):
+        from google.genai import errors
+
+        for attempt in range(MAX_RATE_LIMIT_RETRIES + 1):
+            try:
+                return self.client.models.generate_content(
+                    model=self.model, contents=prompt, config=config
+                )
+            except errors.ClientError as err:
+                if err.code != 429:
+                    raise
+                text = str(err)
+                delay = _retry_delay(text)
+                if "limit: 0" in text:
+                    raise LLMQuotaError(
+                        f"{self.model} is not included in your Gemini plan (quota limit 0). "
+                        "On the free tier use LLM_MODEL=gemini-4-hydrogen or gemini-3.8-flash, "
+                        "or turn on billing in Google AI Studio."
+                    ) from err
+                if delay is None or delay > MAX_RATE_LIMIT_WAIT_S:
+                    raise LLMQuotaError(
+                        f"Gemini quota used up for {self.model}"
+                        + (f"; it resets in about {delay / 3600:.1f} h" if delay else "")
+                        + ". Wait, pick another LLM_MODEL, or turn on billing in Google AI Studio."
+                    ) from err
+                if attempt == MAX_RATE_LIMIT_RETRIES:
+                    raise LLMQuotaError(
+                        f"Gemini kept rate-limiting {self.model} after {attempt} retries."
+                    ) from err
+                time.sleep(delay + 1)
+        raise AssertionError("unreachable")
 
     def _usage(self, response) -> Usage:
         meta = response.usage_metadata

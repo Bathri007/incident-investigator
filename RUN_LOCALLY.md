@@ -89,8 +89,9 @@ Edit `.env` (it is git-ignored, never commit it):
   - Gemini: create one at https://aistudio.google.com/apikey.
   - Claude: create one at https://platform.claude.com (API keys page). On your own
     machine you can instead leave it empty and run `ant auth login`.
-- Optional: `LLM_MODEL`. Empty means `gemini-4-carbon` (Gemini) or `claude-opus-5-5`
-  (Claude). Cheaper Gemini models: `gemini-4-hydrogen`, `gemini-3.8-flash`.
+- Optional: `LLM_MODEL`. Empty means `gemini-4-hydrogen` (Gemini) or `claude-opus-5-5`
+  (Claude). On a free Gemini key use `gemini-4-hydrogen`, `gemini-3.8-flash` or
+  `gemini-3.5-flash-lite`; `gemini-4-carbon` needs billing turned on.
 - Optional: Langfuse keys for tracing.
 
 Then install the Python packages and the pre-commit hooks:
@@ -223,7 +224,7 @@ make eval INVESTIGATORS=baseline-deploy,baseline-llm,agent,agent-nomem RUNS=3
 Compare models of your provider (model ids starting with `gemini` use Gemini):
 
 ```powershell
-make eval INVESTIGATORS=agent@gemini-4-carbon,agent@gemini-4-hydrogen,agent@gemini-3.8-flash
+make eval INVESTIGATORS=agent@gemini-4-hydrogen,agent@gemini-3.8-flash,agent@gemini-3.5-flash-lite
 ```
 
 Compare with a local open model. Install Ollama, pull a model, set `OLLAMA_MODEL` in `.env`, then:
@@ -285,6 +286,10 @@ make scan
   `make down` and `make up`.
 - **Alert never fires**: run `make alerts`, and check the alert expression in
   Prometheus (http://localhost:9090/alerts).
+- **"STOPPED: ... not included in your Gemini plan"** or **"quota used up"** in an eval:
+  the free tier does not cover that model, or today's free requests are used up.
+  Set `LLM_MODEL=gemini-4-hydrogen` (or another free model) in `.env`, wait for the
+  reset (midnight Pacific time), or turn on billing in Google AI Studio.
 - **"No Gemini credentials" / "No Claude credentials"** in an investigation: set
   `LLM_API_KEY` in `.env` and check `LLM_PROVIDER` matches the key. Restart the API
   (or `make demo-down` then `make demo`) afterwards.

@@ -72,7 +72,7 @@ The agent code is the same in both modes. Only the tool backend changes.
 
 - `gemini`: Gemini through Google's Gen AI SDK, with JSON-schema structured output
   (the Pydantic schema is passed as `response_json_schema`; an answer that does not
-  validate is retried once with the error). The default model is `gemini-4-carbon`
+  validate is retried once with the error). The default model is `gemini-4-hydrogen` (on the free tier)
   with thinking level `high` (`LLM_EFFORT`). Compare models with `agent@<model>`.
 - `anthropic`: Claude through the Anthropic SDK, with structured outputs
   (`messages.parse` with Pydantic models). The default model is `claude-opus-5-5`

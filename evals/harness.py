@@ -31,6 +31,7 @@ from pathlib import Path
 from typing import Any
 
 import scripts.common  # noqa: F401  (loads .env)
+from agent.llm import LLMQuotaError
 from agent.types import Alert, Diagnosis
 from evals import faults
 from evals.alertmanager import wait_for_alert, wait_until_quiet
@@ -146,6 +147,8 @@ def evaluate_one(
     started = time.monotonic()
     try:
         diagnosis = investigate(alert, backend)
+    except LLMQuotaError:
+        raise  # stop the whole run: every later call would fail the same way
     except Exception as err:  # noqa: BLE001 - one crash must not stop the benchmark
         diagnosis = Diagnosis(investigator=name, error=f"{type(err).__name__}: {err}")
     if not diagnosis.seconds:
@@ -477,6 +480,14 @@ def print_summary(summary: dict[str, Any]) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
+    try:
+        return _main(argv)
+    except LLMQuotaError as err:
+        log(f"STOPPED: {err}")
+        return 2
+
+
+def _main(argv: list[str] | None = None) -> int:
 
     parser = argparse.ArgumentParser(prog="python -m evals.harness")
     sub = parser.add_subparsers(dest="command", required=True)

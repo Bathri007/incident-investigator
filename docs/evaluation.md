@@ -83,7 +83,7 @@ make record SCENARIOS=all
 make eval INVESTIGATORS=baseline-deploy,baseline-llm,agent,agent-nomem RUNS=3
 ```
 ```powershell
-make eval INVESTIGATORS=agent@gemini-4-carbon,agent@gemini-4-hydrogen,agent@gemini-3.8-flash RUNS=1
+make eval INVESTIGATORS=agent@gemini-4-hydrogen,agent@gemini-3.8-flash,agent@gemini-3.5-flash-lite RUNS=1
 ```
 ```powershell
 uv run python -m evals.harness injection --per-fixture 2

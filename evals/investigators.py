@@ -1,7 +1,7 @@
 """Named investigators the harness can run. Each takes (alert, backend) -> Diagnosis.
 
 Add "@<model>" to an LLM investigator to compare models on the same fixtures:
-  --investigators agent@gemini-4-carbon,agent@gemini-4-hydrogen,agent@gemini-3.8-flash
+  --investigators agent@gemini-4-hydrogen,agent@gemini-3.8-flash,agent@gemini-3.5-flash-lite
   --investigators agent@claude-opus-5-5,agent@claude-sonnet-5-5
 Model ids starting with "gemini" use Gemini, the rest use Claude. Each provider
 reads its key from LLM_API_KEY, so compare models of one provider per run.

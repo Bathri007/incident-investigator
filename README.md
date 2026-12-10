@@ -110,7 +110,7 @@ More detail: [architecture](docs/architecture.md) · [agent workflow](docs/workf
 | Layer | Choice |
 |---|---|
 | Agent | LangGraph state graph, Pydantic structured outputs |
-| Models | Gemini (`gemini-4-carbon` by default) or Claude (`claude-opus-5-5`), chosen with `LLM_PROVIDER`; any model of either via `LLM_MODEL`; a local open model through Ollama for comparison |
+| Models | Gemini (`gemini-4-hydrogen` by default) or Claude (`claude-opus-5-5`), chosen with `LLM_PROVIDER`; any model of either via `LLM_MODEL`; a local open model through Ollama for comparison |
 | Tools | Prometheus (PromQL), Loki (LogQL), Tempo (traces), kubectl (pods, events, rollouts), runbook search (BM25), past-incident search (pgvector) |
 | Backend | FastAPI, Redis queue, Postgres + pgvector, LangGraph checkpointer |
 | Frontend | Next.js + TypeScript, server-sent events |
