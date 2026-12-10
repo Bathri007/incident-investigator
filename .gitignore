@@ -34,3 +34,7 @@ evals/results/raw/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Agent service-account kubeconfigs (contain tokens)
+.kube/
+memory/data/

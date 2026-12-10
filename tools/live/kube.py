@@ -1,6 +1,7 @@
 """Read-only Kubernetes queries via kubectl, summarised for the agent."""
 
 import json
+import os
 import subprocess
 from collections.abc import Callable
 from datetime import UTC, datetime
@@ -12,9 +13,15 @@ REVISION = "deployment.kubernetes.io/revision"
 
 
 def run_kubectl(args: list[str]) -> dict[str, Any]:
-    """Run a read-only kubectl command and parse its JSON output."""
+    """Run a read-only kubectl command and parse its JSON output.
+
+    With READ_KUBECONFIG set, kubectl uses the read-only service account
+    (see `python -m scripts.rbac`), so investigation can never change the cluster.
+    """
+    kubeconfig = os.environ.get("READ_KUBECONFIG", "")
+    base = ["kubectl"] + (["--kubeconfig", kubeconfig] if kubeconfig else [])
     result = subprocess.run(
-        ["kubectl", *args, "-o", "json"], capture_output=True, text=True, timeout=30
+        [*base, *args, "-o", "json"], capture_output=True, text=True, timeout=30
     )
     if result.returncode != 0:
         raise RuntimeError(result.stderr.strip()[:300])
@@ -185,7 +192,9 @@ def summarize_deploys(
         sets.sort(key=lambda r: int(r["metadata"].get("annotations", {}).get(REVISION, 0)))
         for i, rs in enumerate(sets):
             created = parse_time(rs["metadata"].get("creationTimestamp"))
-            if created is None or (now - created).total_seconds() > window_s:
+            prev = parse_time(sets[i - 1]["metadata"].get("creationTimestamp")) if i else None
+            newest = max(t for t in (created, prev) if t is not None) if created else None
+            if newest is None or (now - newest).total_seconds() > window_s:
                 continue
             if i == 0:
                 # A first rollout has nothing to compare against (e.g. the initial install).
@@ -193,11 +202,18 @@ def summarize_deploys(
                 continue
             revision = int(rs["metadata"].get("annotations", {}).get(REVISION, 0))
             changes = diff_facts(template_facts(sets[i - 1]), template_facts(rs))
+            prev_created = parse_time(sets[i - 1]["metadata"].get("creationTimestamp"))
+            # `rollout undo` reuses an older ReplicaSet, so its creation time is the
+            # original install time. The rollback itself happened after the previous
+            # revision was created, which is the best time we know.
+            rollback = prev_created is not None and created < prev_created
+            when = prev_created if rollback else created
             rollouts.append(
                 {
                     "deployment": deploy,
                     "revision": revision,
-                    "created": created,
+                    "created": when,
+                    "rollback": rollback,
                     "current": rs is sets[-1],
                     "ready_replicas": rs.get("status", {}).get("readyReplicas", 0),
                     "replicas": rs.get("status", {}).get("replicas", 0),
@@ -209,6 +225,8 @@ def summarize_deploys(
     lines = [f"Rollouts for {scope} in the last {window_s // 60}m: {len(rollouts)}"]
     for r in rollouts[:10]:
         tag = " (current)" if r["current"] else ""
+        if r["rollback"]:
+            tag += " - rollback to an earlier template, done after"
         lines.append(
             f"- {r['deployment']} revision {r['revision']}{tag}, "
             f"{ago(r['created'], now)}, ready {r['ready_replicas']}/{r['replicas']}"

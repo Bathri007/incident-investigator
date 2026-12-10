@@ -1,0 +1,82 @@
+# Two service accounts for the agent (see guardrails in PROJECT_BRIEF.md):
+# - incident-reader: read-only, used for every investigation tool call
+# - incident-writer: can only restart, roll back and scale deployments in otel-demo
+# Neither can read Secrets or anything in the chaos-mesh namespace.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: incident-agent
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: incident-reader
+  namespace: incident-agent
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: incident-writer
+  namespace: incident-agent
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: incident-reader
+  namespace: otel-demo
+rules:
+  - apiGroups: [""]
+    resources: [pods, events, services, endpoints]
+    verbs: [get, list, watch]
+  - apiGroups: ["apps"]
+    resources: [deployments, replicasets, statefulsets]
+    verbs: [get, list, watch]
+  - apiGroups: ["events.k8s.io"]
+    resources: [events]
+    verbs: [get, list, watch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: incident-reader
+  namespace: otel-demo
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: incident-reader
+subjects:
+  - kind: ServiceAccount
+    name: incident-reader
+    namespace: incident-agent
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: incident-writer
+  namespace: otel-demo
+rules:
+  # rollout restart = patch the pod template annotation; rollout undo = read
+  # replicasets and patch the deployment; scale = update the scale subresource.
+  - apiGroups: ["apps"]
+    resources: [deployments]
+    verbs: [get, patch]
+  - apiGroups: ["apps"]
+    resources: [deployments/scale]
+    verbs: [get, patch, update]
+  - apiGroups: ["apps"]
+    resources: [replicasets]
+    verbs: [get, list]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: incident-writer
+  namespace: otel-demo
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: incident-writer
+subjects:
+  - kind: ServiceAccount
+    name: incident-writer
+    namespace: incident-agent
