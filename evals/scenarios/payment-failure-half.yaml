@@ -1,0 +1,19 @@
+id: payment-failure-half
+title: Payment fails half of all charges
+description: The paymentFailure flag at 50% makes half of the payment charges fail.
+ground_truth:
+  service: payment
+  fault_type: app_error
+expected_alert:
+  alertname: HighErrorRate
+  services:
+  - payment
+  - checkout
+  - frontend
+  - frontend-proxy
+timeouts:
+  alert_seconds: 420
+fault:
+  type: flag
+  flag: paymentFailure
+  variant: 50%

@@ -23,7 +23,7 @@ def investigate(
     memory: IncidentStore | None,
     runbooks: RunbookIndex | None,
     limits: Limits | None = None,
-    exclude_scenario: str = "",
+    exclude_label: str = "",
     on_event: Callable[[Event], None] = lambda e: None,
     name: str = "agent",
 ) -> tuple[Diagnosis, AgentState]:
@@ -40,7 +40,7 @@ def investigate(
     )
     graph = build_graph(deps)
     state = AgentState(
-        investigation_id=uuid.uuid4().hex[:12], alert=alert, exclude_scenario=exclude_scenario
+        investigation_id=uuid.uuid4().hex[:12], alert=alert, exclude_label=exclude_label
     )
     final = AgentState.model_validate(graph.invoke(state, {"recursion_limit": 80}))
     report = final.report
@@ -75,11 +75,15 @@ def eval_investigator(name: str):
     def run(alert: Alert, backend: ToolBackend) -> Diagnosis:
         # Fresh seeded memory per run, so runs do not learn from each other.
         memory = None if name == "agent-nomem" else seeded_memory_store()
-        scenario = getattr(backend, "fixture", {}).get("scenario_id", "") or getattr(
-            backend, "eval_scenario_id", ""
+        # Hide past incidents with the same answer as this test case.
+        truth = getattr(backend, "fixture", {}).get("ground_truth") or {}
+        label = (
+            f"{truth['service']}/{truth['fault_type']}"
+            if truth
+            else getattr(backend, "eval_label", "")
         )
         diagnosis, _ = investigate(
-            alert, backend, llm, memory, runbooks, exclude_scenario=scenario, name=name
+            alert, backend, llm, memory, runbooks, exclude_label=label, name=name
         )
         return diagnosis
 

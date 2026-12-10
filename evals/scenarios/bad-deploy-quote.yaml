@@ -1,0 +1,23 @@
+id: bad-deploy-quote
+title: quote rolled out with a broken image
+description: A new quote revision uses an image without the service in it. The new pod exits
+  at once and crash loops.
+ground_truth:
+  service: quote
+  fault_type: bad_deploy
+expected_alert:
+  alertname: PodRestartingFrequently
+  services:
+  - quote
+timeouts:
+  alert_seconds: 360
+fault:
+  type: patch
+  deployment: quote
+  patch:
+    spec:
+      template:
+        spec:
+          containers:
+          - name: quote
+            image: busybox:1.36

@@ -1,0 +1,38 @@
+id: db-network-loss
+title: Product database unreachable (all packets dropped)
+description: Chaos Mesh drops every packet to and from astronomy-db. The pod looks healthy,
+  but nothing can reach it.
+ground_truth:
+  service: astronomy-db
+  fault_type: dependency_down
+expected_alert:
+  alertname: HighErrorRate
+  services:
+  - product-catalog
+  - frontend
+  - recommendation
+  - checkout
+  - frontend-proxy
+timeouts:
+  alert_seconds: 420
+fault:
+  type: chaos
+  manifest:
+    apiVersion: chaos-mesh.org/v1alpha1
+    kind: NetworkChaos
+    metadata:
+      name: db-network-loss
+      namespace: otel-demo
+    spec:
+      action: loss
+      mode: all
+      selector:
+        namespaces:
+        - otel-demo
+        labelSelectors:
+          opentelemetry.io/name: astronomy-db
+      loss:
+        loss: '100'
+        correlation: '0'
+      direction: both
+      duration: 10m

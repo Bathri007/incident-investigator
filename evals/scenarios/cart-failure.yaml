@@ -1,0 +1,20 @@
+id: cart-failure
+title: Cart service fails every request
+description: The cartFailure feature flag makes the cart service fail its requests. Pods stay
+  healthy; the bug is in the application.
+ground_truth:
+  service: cart
+  fault_type: app_error
+expected_alert:
+  alertname: HighErrorRate
+  services:
+  - cart
+  - frontend
+  - checkout
+  - frontend-proxy
+timeouts:
+  alert_seconds: 360
+fault:
+  type: flag
+  flag: cartFailure
+  variant: 100%

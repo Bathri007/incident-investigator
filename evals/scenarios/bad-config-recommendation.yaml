@@ -1,0 +1,27 @@
+id: bad-config-recommendation
+title: Recommendation deployed with a wrong product-catalog address
+description: A config rollout sets PRODUCT_CATALOG_ADDR on recommendation to product-catalog:9999,
+  a port nothing listens on, so its calls fail.
+ground_truth:
+  service: recommendation
+  fault_type: bad_config
+expected_alert:
+  alertname: HighErrorRate
+  services:
+  - recommendation
+  - frontend
+  - frontend-proxy
+timeouts:
+  alert_seconds: 420
+fault:
+  type: patch
+  deployment: recommendation
+  patch:
+    spec:
+      template:
+        spec:
+          containers:
+          - name: recommendation
+            env:
+            - name: PRODUCT_CATALOG_ADDR
+              value: product-catalog:9999

@@ -1,0 +1,33 @@
+id: cpu-stress-currency
+title: CPU stress on the currency service
+description: Chaos Mesh runs a CPU stressor inside the currency container. Its CPU use jumps
+  and its requests slow down.
+ground_truth:
+  service: currency
+  fault_type: cpu_saturation
+expected_alert:
+  alertname: HighCPU
+  services:
+  - currency
+timeouts:
+  alert_seconds: 300
+fault:
+  type: chaos
+  manifest:
+    apiVersion: chaos-mesh.org/v1alpha1
+    kind: StressChaos
+    metadata:
+      name: cpu-stress-currency
+      namespace: otel-demo
+    spec:
+      mode: all
+      selector:
+        namespaces:
+        - otel-demo
+        labelSelectors:
+          opentelemetry.io/name: currency
+      stressors:
+        cpu:
+          workers: 2
+          load: 100
+      duration: 10m

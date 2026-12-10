@@ -1,0 +1,28 @@
+id: bad-config-shipping
+title: Shipping deployed with a wrong quote address
+description: A config rollout sets QUOTE_ADDR on shipping to http://quote:9999, a port nothing
+  listens on, so its calls fail.
+ground_truth:
+  service: shipping
+  fault_type: bad_config
+expected_alert:
+  alertname: HighErrorRate
+  services:
+  - shipping
+  - checkout
+  - frontend
+  - frontend-proxy
+timeouts:
+  alert_seconds: 420
+fault:
+  type: patch
+  deployment: shipping
+  patch:
+    spec:
+      template:
+        spec:
+          containers:
+          - name: shipping
+            env:
+            - name: QUOTE_ADDR
+              value: http://quote:9999

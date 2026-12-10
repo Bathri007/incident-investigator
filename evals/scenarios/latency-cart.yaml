@@ -1,0 +1,37 @@
+id: latency-cart
+title: Network delay on cart
+description: Chaos Mesh delays every packet leaving the cart pod by about 600 ms. Its callers
+  become slow too.
+ground_truth:
+  service: cart
+  fault_type: network_latency
+expected_alert:
+  alertname: HighLatencyP95
+  services:
+  - cart
+  - frontend
+  - checkout
+timeouts:
+  alert_seconds: 360
+fault:
+  type: chaos
+  manifest:
+    apiVersion: chaos-mesh.org/v1alpha1
+    kind: NetworkChaos
+    metadata:
+      name: latency-cart
+      namespace: otel-demo
+    spec:
+      action: delay
+      mode: all
+      selector:
+        namespaces:
+        - otel-demo
+        labelSelectors:
+          opentelemetry.io/name: cart
+      delay:
+        latency: 600ms
+        jitter: 50ms
+        correlation: '0'
+      direction: to
+      duration: 10m

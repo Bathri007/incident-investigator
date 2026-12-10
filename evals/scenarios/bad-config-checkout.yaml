@@ -1,0 +1,27 @@
+id: bad-config-checkout
+title: Checkout deployed with a wrong payment address
+description: A config rollout sets PAYMENT_ADDR on checkout to payment:9999, a port nothing
+  listens on, so its calls fail.
+ground_truth:
+  service: checkout
+  fault_type: bad_config
+expected_alert:
+  alertname: HighErrorRate
+  services:
+  - checkout
+  - frontend
+  - frontend-proxy
+timeouts:
+  alert_seconds: 420
+fault:
+  type: patch
+  deployment: checkout
+  patch:
+    spec:
+      template:
+        spec:
+          containers:
+          - name: checkout
+            env:
+            - name: PAYMENT_ADDR
+              value: payment:9999

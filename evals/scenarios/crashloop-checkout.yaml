@@ -1,0 +1,36 @@
+id: crashloop-checkout
+title: checkout container keeps crashing
+description: Chaos Mesh kills the checkout container every 30 seconds, so it restarts again
+  and again.
+ground_truth:
+  service: checkout
+  fault_type: pod_crash_loop
+expected_alert:
+  alertname: PodRestartingFrequently
+  services:
+  - checkout
+timeouts:
+  alert_seconds: 300
+fault:
+  type: chaos
+  manifest:
+    apiVersion: chaos-mesh.org/v1alpha1
+    kind: Schedule
+    metadata:
+      name: crashloop-checkout
+      namespace: otel-demo
+    spec:
+      schedule: '@every 30s'
+      type: PodChaos
+      historyLimit: 2
+      concurrencyPolicy: Forbid
+      podChaos:
+        action: container-kill
+        mode: all
+        containerNames:
+        - checkout
+        selector:
+          namespaces:
+          - otel-demo
+          labelSelectors:
+            opentelemetry.io/name: checkout

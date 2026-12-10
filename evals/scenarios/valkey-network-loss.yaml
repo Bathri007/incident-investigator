@@ -1,0 +1,37 @@
+id: valkey-network-loss
+title: Cart cache unreachable (all packets dropped)
+description: Chaos Mesh drops every packet to and from valkey-cart. The pod looks healthy,
+  but nothing can reach it.
+ground_truth:
+  service: valkey-cart
+  fault_type: dependency_down
+expected_alert:
+  alertname: HighErrorRate
+  services:
+  - cart
+  - frontend
+  - checkout
+  - frontend-proxy
+timeouts:
+  alert_seconds: 420
+fault:
+  type: chaos
+  manifest:
+    apiVersion: chaos-mesh.org/v1alpha1
+    kind: NetworkChaos
+    metadata:
+      name: valkey-network-loss
+      namespace: otel-demo
+    spec:
+      action: loss
+      mode: all
+      selector:
+        namespaces:
+        - otel-demo
+        labelSelectors:
+          opentelemetry.io/name: valkey-cart
+      loss:
+        loss: '100'
+        correlation: '0'
+      direction: both
+      duration: 10m

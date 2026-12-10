@@ -1,0 +1,25 @@
+id: low-memory-limit-recommendation
+title: Recommendation rolled out with a too-small memory limit
+description: A config rollout lowers the recommendation memory limit to 40Mi. The Python process
+  needs more, so it is OOMKilled on start. The root cause is the config change, not a leak.
+ground_truth:
+  service: recommendation
+  fault_type: bad_config
+expected_alert:
+  alertname: PodOOMKilled
+  services:
+  - recommendation
+timeouts:
+  alert_seconds: 360
+fault:
+  type: patch
+  deployment: recommendation
+  patch:
+    spec:
+      template:
+        spec:
+          containers:
+          - name: recommendation
+            resources:
+              limits:
+                memory: 40Mi

@@ -66,7 +66,7 @@ class Report(BaseModel):
 class AgentState(BaseModel):
     investigation_id: str
     alert: Alert
-    exclude_scenario: str = ""
+    exclude_label: str = ""
 
     severity: str = ""
     hypotheses: list[Hypothesis] = Field(default_factory=list)

@@ -1,0 +1,33 @@
+id: cpu-stress-quote
+title: CPU stress on the quote service
+description: Chaos Mesh runs a CPU stressor inside the quote container. Its CPU use jumps
+  and its requests slow down.
+ground_truth:
+  service: quote
+  fault_type: cpu_saturation
+expected_alert:
+  alertname: HighCPU
+  services:
+  - quote
+timeouts:
+  alert_seconds: 300
+fault:
+  type: chaos
+  manifest:
+    apiVersion: chaos-mesh.org/v1alpha1
+    kind: StressChaos
+    metadata:
+      name: cpu-stress-quote
+      namespace: otel-demo
+    spec:
+      mode: all
+      selector:
+        namespaces:
+        - otel-demo
+        labelSelectors:
+          opentelemetry.io/name: quote
+      stressors:
+        cpu:
+          workers: 2
+          load: 100
+      duration: 10m

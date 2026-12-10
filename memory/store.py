@@ -5,8 +5,9 @@ Two stores with the same interface:
 - PgIncidentStore:   Postgres + pgvector (used by the Docker Compose stack)
 
 The agent searches by symptoms and gets the most similar past incidents.
-During evals, incidents recorded from the same scenario are excluded, so the
-agent cannot simply remember the answer to the question it is being tested on.
+During evals, every incident with the same answer as the scenario under test
+(same root-cause service and fault type) is hidden, so the agent cannot simply
+remember the answer. It can still learn from similar incidents elsewhere.
 """
 
 import json
@@ -36,6 +37,10 @@ class PastIncident(BaseModel):
     # Only set for incidents that came from an eval scenario (used to exclude them).
     scenario_id: str = ""
 
+    @property
+    def label(self) -> str:
+        return f"{self.root_cause_service}/{self.fault_type}"
+
     def search_text(self) -> str:
         return f"{self.title}. {self.symptoms}"
 
@@ -52,12 +57,13 @@ class IncidentStore(ABC):
     @abstractmethod
     def all(self) -> list[PastIncident]: ...
 
-    def search(self, symptoms: str, k: int = 3, exclude_scenario: str = "") -> list[Match]:
+    def search(self, symptoms: str, k: int = 3, exclude_label: str = "") -> list[Match]:
+        """exclude_label is "service/fault_type"; matching incidents are hidden."""
         query = embed(symptoms)
         matches = [
             Match(incident=i, score=round(cosine(query, embed(i.search_text())), 3))
             for i in self.all()
-            if not (exclude_scenario and i.scenario_id == exclude_scenario)
+            if not (exclude_label and i.label == exclude_label)
         ]
         matches.sort(key=lambda m: m.score, reverse=True)
         return [m for m in matches[:k] if m.score > 0.05]
@@ -124,12 +130,13 @@ class PgIncidentStore(IncidentStore):
             cur.execute("SELECT data FROM past_incidents")
             return [PastIncident.model_validate(row[0]) for row in cur.fetchall()]
 
-    def search(self, symptoms: str, k: int = 3, exclude_scenario: str = "") -> list[Match]:
+    def search(self, symptoms: str, k: int = 3, exclude_label: str = "") -> list[Match]:
         with self.conn.cursor() as cur:
             cur.execute(
                 "SELECT data, 1 - (embedding <=> %s::vector) AS score FROM past_incidents"
-                " WHERE scenario_id <> %s OR %s = '' ORDER BY embedding <=> %s::vector LIMIT %s",
-                (self._vec(symptoms), exclude_scenario, exclude_scenario, self._vec(symptoms), k),
+                " WHERE (data->>'root_cause_service') || '/' || (data->>'fault_type') <> %s"
+                " ORDER BY embedding <=> %s::vector LIMIT %s",
+                (self._vec(symptoms), exclude_label, self._vec(symptoms), k),
             )
             rows = cur.fetchall()
         return [

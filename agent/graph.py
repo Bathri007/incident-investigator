@@ -163,7 +163,7 @@ def build_graph(deps: AgentDeps, checkpointer: Any = None):
                 return ToolResult(
                     tool=tool, args=args, ok=False, summary="Past-incident memory is turned off."
                 )
-            matches = deps.memory.search(args["symptoms"], exclude_scenario=state.exclude_scenario)
+            matches = deps.memory.search(args["symptoms"], exclude_label=state.exclude_label)
             lines = [
                 f"- ({m.score}) {m.incident.title}: root cause {m.incident.root_cause_service}"
                 f"/{m.incident.fault_type}. {m.incident.root_cause} Fix: {m.incident.fix}"
@@ -197,7 +197,7 @@ def build_graph(deps: AgentDeps, checkpointer: Any = None):
         symptoms = f"{a.alertname} on {a.service}. {a.summary}"
         notes: list[str] = []
         if deps.memory is not None:
-            for m in deps.memory.search(symptoms, exclude_scenario=state.exclude_scenario):
+            for m in deps.memory.search(symptoms, exclude_label=state.exclude_label):
                 i = m.incident
                 notes.append(
                     f"Past incident ({m.score}): {i.title}. Root cause "

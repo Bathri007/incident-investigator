@@ -186,9 +186,9 @@ def test_memory_excludes_same_scenario() -> None:
     store = seeded_memory_store()
     hits = store.search(
         "cart errors connection refused valkey env VALKEY_ADDR changed",
-        exclude_scenario="bad-config-cart",
+        exclude_label="cart/bad_config",
     )
-    assert hits and all(m.incident.scenario_id != "bad-config-cart" for m in hits)
+    assert hits and all(m.incident.label != "cart/bad_config" for m in hits)
     assert store.search("cart VALKEY_ADDR config")[0].incident.scenario_id == "bad-config-cart"
 
 

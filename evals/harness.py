@@ -249,7 +249,8 @@ def cmd_live(names: list[str], scenarios: list[Scenario]) -> int:
         ) -> None:
             save_fixture(record_fixture(backend, scenario, run_id, alert.model_dump()))
             meta = {"scenario": scenario.id, "fixture": f"{run_id}.json", "run": 1}
-            backend.eval_scenario_id = scenario.id  # hides this scenario from memory
+            # Memory hides past incidents with the same answer as this scenario.
+            backend.eval_label = f"{truth.service}/{truth.fault_type.value}"
             for name, investigate in investigators.items():
                 rows.append(evaluate_one(name, investigate, alert, backend, truth, meta))
 

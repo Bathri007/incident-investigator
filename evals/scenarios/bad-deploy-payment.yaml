@@ -1,0 +1,23 @@
+id: bad-deploy-payment
+title: payment rolled out with a broken image
+description: A new payment revision uses an image without the service in it. The new pod exits
+  at once and crash loops.
+ground_truth:
+  service: payment
+  fault_type: bad_deploy
+expected_alert:
+  alertname: PodRestartingFrequently
+  services:
+  - payment
+timeouts:
+  alert_seconds: 360
+fault:
+  type: patch
+  deployment: payment
+  patch:
+    spec:
+      template:
+        spec:
+          containers:
+          - name: payment
+            image: busybox:1.36
