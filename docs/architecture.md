@@ -37,7 +37,7 @@ flowchart LR
   W -- "read tools (read-only SA)" --> Obs
   W -. "replay mode" .-> Fixtures
   W -- "approved fixes only<br/>(write SA)" --> Demo
-  W -- "structured output" --> LLM["Claude API<br/>or Ollama"]
+  W -- "structured output" --> LLM["Gemini or Claude API<br/>or Ollama"]
   W -. "traces" .-> LF["Langfuse"]
 ```
 
@@ -45,7 +45,7 @@ flowchart LR
 
 | Folder | What it does | Main frameworks |
 |---|---|---|
-| `agent/` | The LangGraph state graph, its nodes, prompts, the LLM wrapper and the report builder | LangGraph, Pydantic, Anthropic SDK |
+| `agent/` | The LangGraph state graph, its nodes, prompts, the LLM wrapper and the report builder | LangGraph, Pydantic, Google Gen AI SDK, Anthropic SDK |
 | `tools/` | One `ToolBackend` interface with two implementations: `live/` (Prometheus, Loki, Tempo, kubectl) and `replay/` (fixtures). Each tool returns a short summary, never a raw dump | httpx, kubectl |
 | `memory/` | Past-incident store (pgvector, or JSON without Postgres) and BM25 runbook search over `runbooks/` | psycopg, pgvector |
 | `guardrails/` | Redaction, untrusted-text wrapping, injection detection, fix allowlist, approval gate, budgets | - |
@@ -70,6 +70,10 @@ The agent code is the same in both modes. Only the tool backend changes.
 
 `LLM_PROVIDER` picks the backend:
 
+- `gemini`: Gemini through Google's Gen AI SDK, with JSON-schema structured output
+  (the Pydantic schema is passed as `response_json_schema`; an answer that does not
+  validate is retried once with the error). The default model is `gemini-4-carbon`
+  with thinking level `high` (`LLM_EFFORT`). Compare models with `agent@<model>`.
 - `anthropic`: Claude through the Anthropic SDK, with structured outputs
   (`messages.parse` with Pydantic models). The default model is `claude-opus-5-5`
   at effort `high`. Any Claude model can be set with `LLM_MODEL`, and evals compare

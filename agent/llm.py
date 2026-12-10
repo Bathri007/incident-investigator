@@ -1,6 +1,7 @@
 """One small interface over the LLM providers we support.
 
 - anthropic: Claude through the official Anthropic SDK.
+- gemini:    Gemini through Google's official Gen AI SDK (google-genai).
 - ollama:    a local model through Ollama's HTTP API (no cost, no key).
 
 Callers ask for a JSON answer that matches a Pydantic model and get back the
@@ -23,6 +24,7 @@ from scripts.common import setting
 T = TypeVar("T", bound=BaseModel)
 
 DEFAULT_CLAUDE_MODEL = "claude-opus-5-5"
+DEFAULT_GEMINI_MODEL = "gemini-4-carbon"
 DEFAULT_EFFORT = "high"
 MAX_TOKENS = 16000
 
@@ -36,6 +38,13 @@ PRICES: dict[str, tuple[float, float, float]] = {
     "claude-sonnet-5-5": (2.00, 10.00, 0.10),
     "claude-sonnet-5": (2.00, 10.00, 0.20),
     "claude-haiku-5-5": (0.10, 0.50, 0.01),
+    # Gemini API, paid tier, standard (Google pricing page, 2026-12). Output includes
+    # thinking tokens. Gemini caching is implicit: no write cost.
+    "gemini-4-carbon": (4.00, 20.00, 0.20),
+    "gemini-4-neon": (3.00, 15.00, 0.15),
+    "gemini-4-hydrogen": (1.50, 7.50, 0.075),
+    "gemini-3.8-flash": (0.75, 3.75, 0.075),  # rises to 1.50 / 7.50 on 2027-01-01
+    "gemini-3.5-flash-lite": (0.30, 2.50, 0.03),
 }
 
 # Models that accept the server-side refusal fallback in its "default" form.
@@ -208,6 +217,104 @@ class OllamaLLM(LLM):
         return LLMResult(answer=answer, usage=usage)
 
 
+# Gemini thinking levels. "xhigh" exists only on some models; others get "high".
+_GEMINI_XHIGH_MODELS = {"gemini-4-neon", "gemini-4-hydrogen"}
+
+
+def _inline_refs(schema: dict) -> dict:
+    """Replace $ref/$defs with the definitions themselves, for the widest schema support."""
+    defs = schema.get("$defs", {})
+
+    def walk(node):
+        if isinstance(node, dict):
+            if "$ref" in node:
+                return walk(defs[node["$ref"].rsplit("/", 1)[-1]])
+            return {k: walk(v) for k, v in node.items() if k != "$defs"}
+        if isinstance(node, list):
+            return [walk(v) for v in node]
+        return node
+
+    return walk(schema)
+
+
+class GeminiLLM(LLM):
+    provider = "gemini"
+
+    def __init__(self, model: str = "", api_key: str = "", effort: str = "") -> None:
+        from google import genai
+
+        self.model = model or DEFAULT_GEMINI_MODEL
+        self.effort = effort or DEFAULT_EFFORT
+        # With no key the SDK reads GEMINI_API_KEY or GOOGLE_API_KEY from the environment.
+        try:
+            self.client = genai.Client(api_key=api_key or None)
+        except ValueError as err:
+            raise LLMError(
+                "No Gemini credentials. Set LLM_API_KEY in .env to your Gemini API key."
+            ) from err
+
+    def _thinking_level(self):
+        from google.genai import types
+
+        level = {"low": "LOW", "medium": "MEDIUM", "high": "HIGH"}.get(self.effort.lower())
+        if level is None:  # xhigh or max
+            level = "XHIGH" if self.model in _GEMINI_XHIGH_MODELS else "HIGH"
+        return types.ThinkingLevel[level]
+
+    def ask_json(self, system: str, user: str, schema: type[T]) -> LLMResult[T]:
+        from google.genai import types
+
+        config = types.GenerateContentConfig(
+            system_instruction=system,
+            response_mime_type="application/json",
+            response_json_schema=_inline_refs(schema.model_json_schema()),
+            thinking_config=types.ThinkingConfig(thinking_level=self._thinking_level()),
+            max_output_tokens=MAX_TOKENS,
+        )
+        start = time.monotonic()
+        usage = Usage(provider=self.provider, model=self.model, calls=0)
+        prompt, last_error = user, ""
+        for _attempt in range(2):  # one retry if the answer does not fit the schema
+            response = self.client.models.generate_content(
+                model=self.model, contents=prompt, config=config
+            )
+            usage = usage + self._usage(response)
+            candidate = (response.candidates or [None])[0]
+            reason = getattr(candidate, "finish_reason", None)
+            reason = getattr(reason, "name", str(reason or ""))
+            if reason == "MAX_TOKENS":
+                raise LLMError("answer was cut off at max_output_tokens")
+            if reason and reason not in {"STOP", "FINISH_REASON_UNSPECIFIED"}:
+                raise LLMError(f"Gemini stopped without an answer ({reason})")
+            try:
+                answer = schema.model_validate_json(response.text or "")
+            except Exception as exc:  # noqa: BLE001 - retry once with the error shown
+                last_error = str(exc)[:1500]
+                prompt = (
+                    f"{user}\n\nYour previous answer did not match the required JSON "
+                    f"schema:\n{last_error}\nAnswer again with valid JSON only."
+                )
+                continue
+            usage = usage.model_copy(update={"seconds": round(time.monotonic() - start, 3)})
+            return LLMResult(answer=answer, usage=usage)
+        raise LLMError(f"Gemini answer did not match the schema: {last_error}")
+
+    def _usage(self, response) -> Usage:
+        meta = response.usage_metadata
+        prompt = (meta.prompt_token_count or 0) if meta else 0
+        cached = (meta.cached_content_token_count or 0) if meta else 0
+        out = ((meta.candidates_token_count or 0) + (meta.thoughts_token_count or 0)) if meta else 0
+        inp = max(prompt - cached, 0)  # the prompt count includes cached tokens
+        return Usage(
+            provider=self.provider,
+            model=self.model,
+            input_tokens=inp,
+            output_tokens=out,
+            cache_read_tokens=cached,
+            cost_usd=estimate_cost(self.model, inp, out, cache_read=cached),
+        )
+
+
 def get_llm() -> LLM:
     """Build the LLM named by LLM_PROVIDER."""
     provider = setting("LLM_PROVIDER", "anthropic").lower()
@@ -217,9 +324,15 @@ def get_llm() -> LLM:
             api_key=setting("LLM_API_KEY", ""),
             effort=setting("LLM_EFFORT", ""),
         )
+    if provider == "gemini":
+        return GeminiLLM(
+            model=setting("LLM_MODEL", ""),
+            api_key=setting("LLM_API_KEY", ""),
+            effort=setting("LLM_EFFORT", ""),
+        )
     if provider == "ollama":
         return OllamaLLM(
             model=setting("OLLAMA_MODEL", ""),
             base_url=setting("OLLAMA_BASE_URL", "http://localhost:11434"),
         )
-    raise ValueError(f"Unknown LLM_PROVIDER {provider!r}; use 'anthropic' or 'ollama'.")
+    raise ValueError(f"Unknown LLM_PROVIDER {provider!r}; use 'anthropic', 'gemini' or 'ollama'.")

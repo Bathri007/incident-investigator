@@ -20,8 +20,8 @@ Every visitor spends your LLM credits, so the demo has five limits. Set all five
 | `DAILY_BUDGET_USD` | New investigations are refused once today's LLM spend reaches this | 3 |
 | `BUDGET_MAX_COST_USD` | Cost cap for a single investigation (the agent escalates when it runs out) | 1.0 |
 
-Also set a monthly spend limit on your Anthropic account at
-https://platform.claude.com, as a last line of defence.
+Also set a spend limit with your LLM provider (Google AI Studio billing for Gemini,
+https://platform.claude.com for Claude), as a last line of defence.
 
 In replay mode an approved fix is **simulated**. The demo can never change a real system.
 
@@ -31,7 +31,8 @@ In replay mode an approved fix is **simulated**. The demo can never change a rea
 2. Open https://dashboard.render.com, then **New → Blueprint**, and pick the repository.
    Render reads `render.yaml` from the repository root.
 3. When Render asks for the values marked `sync: false`, enter:
-   - `LLM_API_KEY`: your Anthropic API key
+   - `LLM_API_KEY`: your Gemini API key (`render.yaml` sets `LLM_PROVIDER=gemini`;
+     change it to `anthropic` in the dashboard for a Claude key)
    - `DEMO_ACCESS_CODE`: the code visitors will type
    - `ALLOWED_ORIGINS`: the service's own URL, e.g. `https://incident-investigator.onrender.com`
    - the Langfuse values, which you can leave empty

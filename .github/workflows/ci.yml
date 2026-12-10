@@ -61,7 +61,9 @@ jobs:
     runs-on: ubuntu-latest
     env:
       LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
-      LLM_PROVIDER: anthropic
+      # Repository variable LLM_PROVIDER picks the provider (gemini by default).
+      LLM_PROVIDER: ${{ vars.LLM_PROVIDER || 'gemini' }}
+      LLM_MODEL: ${{ vars.LLM_MODEL || '' }}
       BUDGET_MAX_COST_USD: "1.0"
     steps:
       - uses: actions/checkout@v4

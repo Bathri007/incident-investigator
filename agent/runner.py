@@ -66,7 +66,7 @@ def investigate(
 def eval_investigator(name: str, llm: LLM | None = None):
     """The harness calls this: (alert, backend) -> Diagnosis.
 
-    `name` may carry a model after "@" (agent@claude-sonnet-5-5); the caller then
+    `name` may carry a model after "@" (agent@gemini-4-hydrogen); the caller then
     passes that model as `llm`.
     """
     base = name.split("@", 1)[0]

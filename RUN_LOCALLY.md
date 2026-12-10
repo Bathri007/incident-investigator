@@ -2,7 +2,7 @@
 
 There are two ways to run the project:
 
-- **Replay demo only** (sections 1, 2 and 6): Docker plus a Claude API key. No
+- **Replay demo only** (sections 1, 2 and 6): Docker plus a Gemini or Claude API key. No
   cluster is needed; the agent investigates recorded incidents.
 - **Full lab** (all sections): a kind cluster with the OpenTelemetry Demo, live fault
   injection, live investigations and real (approved) fixes.
@@ -84,10 +84,14 @@ Copy-Item .env.example .env
 Edit `.env` (it is git-ignored, never commit it):
 
 - `GRAFANA_ADMIN_PASSWORD`: a password of your choice (full lab only).
-- `LLM_API_KEY`: your Claude API key from https://platform.claude.com (API keys page).
-  On your own machine you can leave it empty and sign in with the `ant` CLI instead:
-  `ant auth login`. Docker containers and hosted deployments need the key.
-- Optional: `LLM_MODEL` (default `claude-opus-5-5`), Langfuse keys for tracing.
+- `LLM_PROVIDER`: `gemini` for Gemini, `anthropic` for Claude.
+- `LLM_API_KEY`: the API key for that provider.
+  - Gemini: create one at https://aistudio.google.com/apikey.
+  - Claude: create one at https://platform.claude.com (API keys page). On your own
+    machine you can instead leave it empty and run `ant auth login`.
+- Optional: `LLM_MODEL`. Empty means `gemini-4-carbon` (Gemini) or `claude-opus-5-5`
+  (Claude). Cheaper Gemini models: `gemini-4-hydrogen`, `gemini-3.8-flash`.
+- Optional: Langfuse keys for tracing.
 
 Then install the Python packages and the pre-commit hooks:
 
@@ -216,10 +220,10 @@ Score the investigators on the fixtures. `RUNS=3` repeats each scenario:
 make eval INVESTIGATORS=baseline-deploy,baseline-llm,agent,agent-nomem RUNS=3
 ```
 
-Compare Claude models:
+Compare models of your provider (model ids starting with `gemini` use Gemini):
 
 ```powershell
-make eval INVESTIGATORS=agent@claude-opus-5-5,agent@claude-sonnet-5-5,agent@claude-haiku-5-5
+make eval INVESTIGATORS=agent@gemini-4-carbon,agent@gemini-4-hydrogen,agent@gemini-3.8-flash
 ```
 
 Compare with a local open model. Install Ollama, pull a model, set `OLLAMA_MODEL` in `.env`, then:
@@ -281,8 +285,9 @@ make scan
   `make down` and `make up`.
 - **Alert never fires**: run `make alerts`, and check the alert expression in
   Prometheus (http://localhost:9090/alerts).
-- **"No Claude credentials"** in an investigation: set `LLM_API_KEY` in `.env`, or run
-  `ant auth login` when you run the API without Docker. Restart the API afterwards.
+- **"No Gemini credentials" / "No Claude credentials"** in an investigation: set
+  `LLM_API_KEY` in `.env` and check `LLM_PROVIDER` matches the key. Restart the API
+  (or `make demo-down` then `make demo`) afterwards.
 - **`make` is not found**: every target is a one-line Python call. Read the `Makefile`
   and run the command after the target name, for example `uv run python -m scripts.demo`.
 - **The console shows "API not reachable"**: the API is not running on port 8000, or

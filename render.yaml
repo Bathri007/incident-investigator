@@ -12,9 +12,9 @@ services:
       - key: DATA_SOURCE
         value: replay
       - key: LLM_PROVIDER
-        value: anthropic
+        value: gemini
       - key: LLM_MODEL
-        value: claude-opus-5-5
+        value: gemini-4-carbon
       - key: LLM_API_KEY
         sync: false
       - key: DEMO_ACCESS_CODE

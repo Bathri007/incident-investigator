@@ -57,7 +57,7 @@ There are two ways to run it:
 
 | | Needs | Command |
 |---|---|---|
-| **Replay demo**: the console with recorded incidents | Docker, a Claude API key | `make demo`, then open http://localhost:8000 |
+| **Replay demo**: the console with recorded incidents | Docker, a Gemini or Claude API key | `make demo`, then open http://localhost:8000 |
 | **Full lab**: a live cluster, fault injection, live fixes | 16 GB RAM, Docker, kind | `make up`, then `make inject SCENARIO=cpu-stress` |
 
 The steps for a fresh Windows machine are in [RUN_LOCALLY.md](RUN_LOCALLY.md).
@@ -67,7 +67,7 @@ The short version, run from the repository folder in PowerShell:
 Copy-Item .env.example .env
 ```
 
-Open `.env` and set `LLM_API_KEY`, then:
+Open `.env`, set `LLM_PROVIDER=gemini` (or `anthropic`) and put your API key in `LLM_API_KEY`, then:
 
 ```powershell
 make setup
@@ -89,7 +89,7 @@ flowchart LR
   W -- "read-only service account" --> OBS["Prometheus · Loki · Tempo · Kubernetes"]
   W -. "replay mode" .-> FX[("Recorded fixtures")]
   W -- "approved fixes only<br/>(write service account)" --> K8S["OpenTelemetry Demo on kind"]
-  W -- "structured output" --> LLM["Claude / Ollama"]
+  W -- "structured output" --> LLM["Gemini / Claude / Ollama"]
   W -.-> LF["Langfuse traces"]
 ```
 
@@ -110,7 +110,7 @@ More detail: [architecture](docs/architecture.md) · [agent workflow](docs/workf
 | Layer | Choice |
 |---|---|
 | Agent | LangGraph state graph, Pydantic structured outputs |
-| Models | Claude (`claude-opus-5-5` by default, any Claude model via `LLM_MODEL`); a local open model through Ollama for comparison |
+| Models | Gemini (`gemini-4-carbon` by default) or Claude (`claude-opus-5-5`), chosen with `LLM_PROVIDER`; any model of either via `LLM_MODEL`; a local open model through Ollama for comparison |
 | Tools | Prometheus (PromQL), Loki (LogQL), Tempo (traces), kubectl (pods, events, rollouts), runbook search (BM25), past-incident search (pgvector) |
 | Backend | FastAPI, Redis queue, Postgres + pgvector, LangGraph checkpointer |
 | Frontend | Next.js + TypeScript, server-sent events |
