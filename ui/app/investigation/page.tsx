@@ -90,6 +90,11 @@ function InvestigationView() {
   const report = inv.report;
   const shown = events.filter((e) => showLlm || e.kind !== "llm");
   const running = ["queued", "investigating", "executing"].includes(inv.status);
+  // Count live from the event stream; the stored totals arrive only when a phase ends.
+  const liveSteps = events.filter((e) => e.kind === "tool_call").length;
+  const liveCost = events.reduce((sum, e) => sum + (e.kind === "llm" ? Number(e.data.cost_usd ?? 0) : 0), 0);
+  const steps = Math.max(inv.steps, liveSteps);
+  const cost = Math.max(inv.cost_usd, liveCost);
 
   return (
     <>
@@ -110,11 +115,11 @@ function InvestigationView() {
           </span>
           <div className="stats">
             <div className="stat">
-              <b>{inv.steps}</b>
+              <b>{steps}</b>
               <span>tool calls</span>
             </div>
             <div className="stat">
-              <b>₹{(inv.cost_usd * inrRate).toFixed(2)}</b>
+              <b>₹{(cost * inrRate).toFixed(2)}</b>
               <span>cost</span>
             </div>
             <div className="stat">
