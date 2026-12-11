@@ -25,8 +25,8 @@ ground-truth label, so every answer is scored automatically.
 
 | Name | Roll number | Contribution |
 |---|---|---|
-| Bathri Venkatesan | _Roll no._ | _To be filled_ |
-| Tiffano RS | _Roll no._ | _To be filled_ |
+| Bathri V | 230200007 | Agent core: LangGraph state graph (triage, hypotheses, investigation loop, evidence verification, report), LLM providers (Gemini and Claude), tool layer for metrics, logs, traces and Kubernetes, safety guardrails (fix allowlist, prompt-injection filtering, approval gate), evaluation harness and benchmark results |
+| Tiffano RS | 230200045 | Lab and product: kind cluster with the demo shop and monitoring stack, fault-injection scenarios and recorded fixtures, FastAPI backend with job queue and live timeline, Next.js web console, Docker setup and Render deployment, documentation and run instructions |
 
 ## Results
 
