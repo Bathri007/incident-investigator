@@ -19,7 +19,7 @@ ground-truth label, so every answer is scored automatically.
 <!-- Demo GIF: record one with your API key (see "Record the demo" in RUN_LOCALLY.md) and save it as docs/demo.gif -->
 <!-- ![Demo](docs/demo.gif) -->
 
-**Live demo:** _add your deployment URL here_ · **Access code:** _share it with evaluators separately_
+**Live demo:** https://incident-investigator-h59x.onrender.com (free plan: the first visit after 15 idle minutes takes about a minute to wake up) · **Access code:** _share it with evaluators separately_
 
 ## Team
 
