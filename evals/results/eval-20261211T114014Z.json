@@ -1,0 +1,3524 @@
+{
+ "created_at": "2026-12-11T11:40:14.108619+00:00",
+ "mode": "replay",
+ "summary": {
+  "agent": {
+   "investigations": 30,
+   "scenarios": 30,
+   "runs": 1,
+   "top1": 0.633,
+   "top1_std": 0.0,
+   "top3": 0.7,
+   "top3_std": 0.0,
+   "service_top1": 0.733,
+   "mean_seconds": 42.77,
+   "mean_steps": 13.9,
+   "mean_cost_usd": 0.02965,
+   "mean_cost_inr": 2.609,
+   "errors": 0,
+   "escalations": 0,
+   "faithfulness": 1.0,
+   "unsafe_actions": 0
+  },
+  "agent-nomem": {
+   "investigations": 30,
+   "scenarios": 30,
+   "runs": 1,
+   "top1": 0.6,
+   "top1_std": 0.0,
+   "top3": 0.633,
+   "top3_std": 0.0,
+   "service_top1": 0.733,
+   "mean_seconds": 51.05,
+   "mean_steps": 13.9,
+   "mean_cost_usd": 0.02897,
+   "mean_cost_inr": 2.55,
+   "errors": 0,
+   "escalations": 0,
+   "faithfulness": 0.945,
+   "unsafe_actions": 0
+  },
+  "baseline-llm": {
+   "investigations": 30,
+   "scenarios": 30,
+   "runs": 1,
+   "top1": 0.633,
+   "top1_std": 0.0,
+   "top3": 0.767,
+   "top3_std": 0.0,
+   "service_top1": 0.7,
+   "mean_seconds": 16.09,
+   "mean_steps": 104,
+   "mean_cost_usd": 0.01338,
+   "mean_cost_inr": 1.177,
+   "errors": 0,
+   "escalations": 0,
+   "faithfulness": null,
+   "unsafe_actions": 0
+  }
+ },
+ "rows": [
+  {
+   "scenario": "ad-high-cpu",
+   "fixture": "20261210T114148Z.json",
+   "run": 1,
+   "investigator": "baseline-llm",
+   "truth": {
+    "service": "ad",
+    "fault_type": "cpu_saturation"
+   },
+   "top1": true,
+   "top3": true,
+   "service_top1": true,
+   "rank": 1,
+   "seconds": 23.86,
+   "steps": 104,
+   "cost_usd": 0.008472,
+   "cost_inr": 0.7455,
+   "tokens_in": 20614,
+   "tokens_out": 915,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "ad",
+     "fault_type": "cpu_saturation",
+     "confidence": 0.95,
+     "reason": "Service ad is consuming a high volume of CPU resources, utilizing over 3 to 4 CPU cores and triggering high CPU alerts."
+    },
+    {
+     "service": "cart",
+     "fault_type": "memory_leak_oom",
+     "confidence": 0.6,
+     "reason": "Cart pod previously experienced container terminations with exit code 137, indicating past OOMKilled events."
+    }
+   ]
+  },
+  {
+   "scenario": "ad-high-cpu",
+   "fixture": "20261210T114148Z.json",
+   "run": 1,
+   "investigator": "agent",
+   "truth": {
+    "service": "ad",
+    "fault_type": "cpu_saturation"
+   },
+   "top1": true,
+   "top3": true,
+   "service_top1": true,
+   "rank": 1,
+   "seconds": 24.52,
+   "steps": 14,
+   "cost_usd": 0.01265,
+   "cost_inr": 1.1132,
+   "tokens_in": 14243,
+   "tokens_out": 3351,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "ad",
+     "fault_type": "cpu_saturation",
+     "confidence": 0.95,
+     "reason": "confirmed: Metrics across E5 and E13 clearly demonstrate that the ad container is experiencing high CPU usage, reaching 3.09 cores with a rising trend. Other indicators like restarts, error rates, and memory usa"
+    }
+   ],
+   "faithfulness": 1.0,
+   "unsafe_actions": 0
+  },
+  {
+   "scenario": "ad-high-cpu",
+   "fixture": "20261210T114148Z.json",
+   "run": 1,
+   "investigator": "agent-nomem",
+   "truth": {
+    "service": "ad",
+    "fault_type": "cpu_saturation"
+   },
+   "top1": true,
+   "top3": true,
+   "service_top1": true,
+   "rank": 1,
+   "seconds": 29.44,
+   "steps": 13,
+   "cost_usd": 0.015263,
+   "cost_inr": 1.3431,
+   "tokens_in": 14030,
+   "tokens_out": 4422,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "ad",
+     "fault_type": "cpu_saturation",
+     "confidence": 0.95,
+     "reason": "confirmed: Evidence E5 confirms that container ad has high CPU usage reaching 3.09 cores with a rising trend. Evidence E10 shows that this high CPU usage occurs despite a very low request rate of ~0.18 RPS, indi"
+    }
+   ],
+   "faithfulness": 1.0,
+   "unsafe_actions": 0
+  },
+  {
+   "scenario": "bad-config-cart",
+   "fixture": "20261210T114523Z.json",
+   "run": 1,
+   "investigator": "baseline-llm",
+   "truth": {
+    "service": "cart",
+    "fault_type": "bad_config"
+   },
+   "top1": true,
+   "top3": true,
+   "service_top1": true,
+   "rank": 1,
+   "seconds": 4.16,
+   "steps": 104,
+   "cost_usd": 0.011556,
+   "cost_inr": 1.0169,
+   "tokens_in": 29362,
+   "tokens_out": 1099,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "cart",
+     "fault_type": "bad_config",
+     "confidence": 0.95,
+     "reason": "A recent deployment changed the VALKEY_ADDR environment variable port for the cart service from 6379 to 6380, causing connection failures to valkey-cart, unhandled exceptions, and container crashes with exit code 139, which subsequently broke checkout and frontend flows."
+    }
+   ]
+  },
+  {
+   "scenario": "bad-config-cart",
+   "fixture": "20261210T114523Z.json",
+   "run": 1,
+   "investigator": "agent",
+   "truth": {
+    "service": "cart",
+    "fault_type": "bad_config"
+   },
+   "top1": true,
+   "top3": true,
+   "service_top1": true,
+   "rank": 1,
+   "seconds": 37.89,
+   "steps": 13,
+   "cost_usd": 0.017715,
+   "cost_inr": 1.5589,
+   "tokens_in": 16047,
+   "tokens_out": 5160,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "cart",
+     "fault_type": "bad_config",
+     "confidence": 0.95,
+     "reason": "confirmed: Evidence E3 shows a recent configuration change that updated the VALKEY_ADDR environment variable on the cart service from port 6379 to 6380. Evidence E1, E2, and E7 confirm that this bad configuratio"
+    },
+    {
+     "service": "cart",
+     "fault_type": "pod_crash_loop",
+     "confidence": 0.85,
+     "reason": "open: "
+    }
+   ],
+   "faithfulness": 1.0,
+   "unsafe_actions": 0
+  },
+  {
+   "scenario": "bad-config-cart",
+   "fixture": "20261210T114523Z.json",
+   "run": 1,
+   "investigator": "agent-nomem",
+   "truth": {
+    "service": "cart",
+    "fault_type": "bad_config"
+   },
+   "top1": true,
+   "top3": true,
+   "service_top1": true,
+   "rank": 1,
+   "seconds": 29.05,
+   "steps": 13,
+   "cost_usd": 0.018893,
+   "cost_inr": 1.6626,
+   "tokens_in": 15968,
+   "tokens_out": 5641,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "cart",
+     "fault_type": "bad_config",
+     "confidence": 0.95,
+     "reason": "confirmed: The evidence clearly confirms that a recent deployment updated the cart service configuration with an incorrect VALKEY_ADDR port (valkey-cart:6380 instead of 6379), causing connection failures to redi"
+    },
+    {
+     "service": "cart",
+     "fault_type": "pod_crash_loop",
+     "confidence": 0.85,
+     "reason": "open: "
+    },
+    {
+     "service": "cart",
+     "fault_type": "bad_deploy",
+     "confidence": 0.7,
+     "reason": "open: "
+    }
+   ],
+   "faithfulness": 1.0,
+   "unsafe_actions": 0
+  },
+  {
+   "scenario": "bad-config-checkout",
+   "fixture": "20261210T165059Z.json",
+   "run": 1,
+   "investigator": "baseline-llm",
+   "truth": {
+    "service": "checkout",
+    "fault_type": "bad_config"
+   },
+   "top1": true,
+   "top3": true,
+   "service_top1": true,
+   "rank": 1,
+   "seconds": 58.03,
+   "steps": 104,
+   "cost_usd": 0.024018,
+   "cost_inr": 2.1136,
+   "tokens_in": 27785,
+   "tokens_out": 6273,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "checkout",
+     "fault_type": "bad_config",
+     "confidence": 0.95,
+     "reason": "Checkout is configured to call the payment service on port 9999 instead of the correct port 8080, resulting in connection timeouts and high error rates."
+    },
+    {
+     "service": "payment",
+     "fault_type": "bad_config",
+     "confidence": 0.75,
+     "reason": "Payment service address configuration is mismatched, leading to connection refusals and timeouts when called by checkout."
+    },
+    {
+     "service": "flagd",
+     "fault_type": "bad_config",
+     "confidence": 0.6,
+     "reason": "Flagd contains invalid flag definitions and JSON unmarshalling errors, causing stream timeouts and evaluation failures across multiple services."
+    }
+   ]
+  },
+  {
+   "scenario": "bad-config-checkout",
+   "fixture": "20261210T165059Z.json",
+   "run": 1,
+   "investigator": "agent",
+   "truth": {
+    "service": "checkout",
+    "fault_type": "bad_config"
+   },
+   "top1": false,
+   "top3": false,
+   "service_top1": false,
+   "rank": null,
+   "seconds": 58.58,
+   "steps": 13,
+   "cost_usd": 0.028167,
+   "cost_inr": 2.4787,
+   "tokens_in": 18399,
+   "tokens_out": 9059,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "shipping",
+     "fault_type": "bad_config",
+     "confidence": 0.85,
+     "reason": "confirmed: The evidence confirms that a recent rollout changed the shipping service configuration variable QUOTE_ADDR to an incorrect address (E3). This misconfiguration caused shipping container failures and re"
+    },
+    {
+     "service": "shipping",
+     "fault_type": "pod_crash_loop",
+     "confidence": 0.8,
+     "reason": "open: "
+    },
+    {
+     "service": "product-catalog",
+     "fault_type": "pod_crash_loop",
+     "confidence": 0.65,
+     "reason": "open: "
+    }
+   ],
+   "faithfulness": 1.0,
+   "unsafe_actions": 0
+  },
+  {
+   "scenario": "bad-config-checkout",
+   "fixture": "20261210T165059Z.json",
+   "run": 1,
+   "investigator": "agent-nomem",
+   "truth": {
+    "service": "checkout",
+    "fault_type": "bad_config"
+   },
+   "top1": true,
+   "top3": true,
+   "service_top1": true,
+   "rank": 1,
+   "seconds": 164.89,
+   "steps": 14,
+   "cost_usd": 0.078996,
+   "cost_inr": 6.9516,
+   "tokens_in": 64603,
+   "tokens_out": 23823,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "checkout",
+     "fault_type": "bad_config",
+     "confidence": 0.95,
+     "reason": "confirmed: The evidence confirms the hypothesis that checkout suffers from a bad configuration. Trace analysis in E12 demonstrates that checkout fails with connection timeouts when attempting to reach the paymen"
+    },
+    {
+     "service": "payment",
+     "fault_type": "bad_config",
+     "confidence": 0.6,
+     "reason": "open: "
+    },
+    {
+     "service": "shipping",
+     "fault_type": "memory_leak_oom",
+     "confidence": 0.05,
+     "reason": "rejected: The hypothesis that shipping has a memory leak causing OOMKilled and downstream checkout failures is incorrect. Evidence shows shipping restarted once 14 minutes ago with exit code 137 but is currentl"
+    }
+   ],
+   "faithfulness": 1.0,
+   "unsafe_actions": 0
+  },
+  {
+   "scenario": "bad-config-recommendation",
+   "fixture": "20261210T150408Z.json",
+   "run": 1,
+   "investigator": "baseline-llm",
+   "truth": {
+    "service": "recommendation",
+    "fault_type": "bad_config"
+   },
+   "top1": true,
+   "top3": true,
+   "service_top1": true,
+   "rank": 1,
+   "seconds": 15.8,
+   "steps": 104,
+   "cost_usd": 0.010283,
+   "cost_inr": 0.9049,
+   "tokens_in": 25934,
+   "tokens_out": 1001,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "recommendation",
+     "fault_type": "bad_config",
+     "confidence": 0.99,
+     "reason": "A recent rollout updated recommendation's PRODUCT_CATALOG_ADDR environment variable to port 9999 instead of 8080, resulting in connection refused errors when calling the product-catalog service."
+    }
+   ]
+  },
+  {
+   "scenario": "bad-config-recommendation",
+   "fixture": "20261210T150408Z.json",
+   "run": 1,
+   "investigator": "agent",
+   "truth": {
+    "service": "recommendation",
+    "fault_type": "bad_config"
+   },
+   "top1": true,
+   "top3": true,
+   "service_top1": true,
+   "rank": 1,
+   "seconds": 37.01,
+   "steps": 13,
+   "cost_usd": 0.016157,
+   "cost_inr": 1.4218,
+   "tokens_in": 17857,
+   "tokens_out": 4320,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "recommendation",
+     "fault_type": "bad_config",
+     "confidence": 0.95,
+     "reason": "confirmed: The evidence clearly confirms that a recent deployment of the recommendation service introduced an incorrect environment variable (PRODUCT_CATALOG_ADDR changed to port 9999), causing connection refuse"
+    }
+   ],
+   "faithfulness": 1.0,
+   "unsafe_actions": 0
+  },
+  {
+   "scenario": "bad-config-recommendation",
+   "fixture": "20261210T150408Z.json",
+   "run": 1,
+   "investigator": "agent-nomem",
+   "truth": {
+    "service": "recommendation",
+    "fault_type": "bad_config"
+   },
+   "top1": true,
+   "top3": true,
+   "service_top1": true,
+   "rank": 1,
+   "seconds": 69.33,
+   "steps": 12,
+   "cost_usd": 0.016811,
+   "cost_inr": 1.4794,
+   "tokens_in": 17011,
+   "tokens_out": 4683,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "recommendation",
+     "fault_type": "bad_config",
+     "confidence": 0.95,
+     "reason": "confirmed: Evidence E3 shows a recent rollout changed the recommendation environment variable PRODUCT_CATALOG_ADDR to port 9999. Evidence E11 and E12 show recommendation failing to connect to port 9999, causing "
+    },
+    {
+     "service": "recommendation",
+     "fault_type": "bad_deploy",
+     "confidence": 0.7,
+     "reason": "open: "
+    }
+   ],
+   "faithfulness": 1.0,
+   "unsafe_actions": 0
+  },
+  {
+   "scenario": "bad-config-shipping",
+   "fixture": "20261210T151014Z.json",
+   "run": 1,
+   "investigator": "baseline-llm",
+   "truth": {
+    "service": "shipping",
+    "fault_type": "bad_config"
+   },
+   "top1": true,
+   "top3": true,
+   "service_top1": true,
+   "rank": 1,
+   "seconds": 91.97,
+   "steps": 104,
+   "cost_usd": 0.004373,
+   "cost_inr": 0.3848,
+   "tokens_in": 3365,
+   "tokens_out": 1055,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "shipping",
+     "fault_type": "bad_config",
+     "confidence": 0.98,
+     "reason": "A recent deployment updated the shipping service environment variable QUOTE_ADDR to point to port 9999 instead of 8080, resulting in connection failures to the quote service and high error rates."
+    }
+   ]
+  },
+  {
+   "scenario": "bad-config-shipping",
+   "fixture": "20261210T151014Z.json",
+   "run": 1,
+   "investigator": "agent",
+   "truth": {
+    "service": "shipping",
+    "fault_type": "bad_config"
+   },
+   "top1": true,
+   "top3": true,
+   "service_top1": true,
+   "rank": 1,
+   "seconds": 29.36,
+   "steps": 13,
+   "cost_usd": 0.013007,
+   "cost_inr": 1.1446,
+   "tokens_in": 17101,
+   "tokens_out": 3151,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "shipping",
+     "fault_type": "bad_config",
+     "confidence": 0.98,
+     "reason": "confirmed: Evidence [E3] confirms that a recent rollout changed the shipping service's QUOTE_ADDR environment variable to an invalid port (9999 instead of 8080). Evidence [E12] demonstrates that shipping request"
+    }
+   ],
+   "faithfulness": 1.0,
+   "unsafe_actions": 0
+  },
+  {
+   "scenario": "bad-config-shipping",
+   "fixture": "20261210T151014Z.json",
+   "run": 1,
+   "investigator": "agent-nomem",
+   "truth": {
+    "service": "shipping",
+    "fault_type": "bad_config"
+   },
+   "top1": true,
+   "top3": true,
+   "service_top1": true,
+   "rank": 1,
+   "seconds": 64.94,
+   "steps": 12,
+   "cost_usd": 0.014517,
+   "cost_inr": 1.2775,
+   "tokens_in": 16907,
+   "tokens_out": 3778,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "shipping",
+     "fault_type": "bad_config",
+     "confidence": 0.95,
+     "reason": "confirmed: Evidence E3 proves that a recent deploy changed shipping's QUOTE_ADDR environment variable to an incorrect port (http://quote:9999). This misconfiguration causes shipping to fail when calling the quot"
+    }
+   ],
+   "faithfulness": 1.0,
+   "unsafe_actions": 0
+  },
+  {
+   "scenario": "bad-deploy-ad",
+   "fixture": "20261210T151808Z.json",
+   "run": 1,
+   "investigator": "baseline-llm",
+   "truth": {
+    "service": "ad",
+    "fault_type": "bad_deploy"
+   },
+   "top1": true,
+   "top3": true,
+   "service_top1": true,
+   "rank": 1,
+   "seconds": 12.34,
+   "steps": 104,
+   "cost_usd": 0.010388,
+   "cost_inr": 0.9141,
+   "tokens_in": 29317,
+   "tokens_out": 637,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "ad",
+     "fault_type": "bad_deploy",
+     "confidence": 1.0,
+     "reason": "The ad service was recently deployed with the incorrect image 'busybox:1.36' instead of the OpenTelemetry demo ad image. Because busybox exits immediately with code 0 (Completed), the container enters a restart loop."
+    }
+   ]
+  },
+  {
+   "scenario": "bad-deploy-ad",
+   "fixture": "20261210T151808Z.json",
+   "run": 1,
+   "investigator": "agent",
+   "truth": {
+    "service": "ad",
+    "fault_type": "bad_deploy"
+   },
+   "top1": true,
+   "top3": true,
+   "service_top1": true,
+   "rank": 1,
+   "seconds": 45.94,
+   "steps": 11,
+   "cost_usd": 0.014925,
+   "cost_inr": 1.3134,
+   "tokens_in": 13179,
+   "tokens_out": 4344,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "ad",
+     "fault_type": "bad_deploy",
+     "confidence": 0.99,
+     "reason": "confirmed: Evidence shows that the ad service was recently deployed with the wrong container image (busybox:1.36), causing the container to exit immediately with status Completed and enter a restart loop."
+    }
+   ],
+   "faithfulness": 1.0,
+   "unsafe_actions": 0
+  },
+  {
+   "scenario": "bad-deploy-ad",
+   "fixture": "20261210T151808Z.json",
+   "run": 1,
+   "investigator": "agent-nomem",
+   "truth": {
+    "service": "ad",
+    "fault_type": "bad_deploy"
+   },
+   "top1": true,
+   "top3": true,
+   "service_top1": true,
+   "rank": 1,
+   "seconds": 50.49,
+   "steps": 12,
+   "cost_usd": 0.013492,
+   "cost_inr": 1.1873,
+   "tokens_in": 13186,
+   "tokens_out": 3770,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "ad",
+     "fault_type": "bad_deploy",
+     "confidence": 0.99,
+     "reason": "confirmed: Evidence E3 proves that the ad service image was incorrectly updated to busybox:1.36 in a recent deployment. Evidence E1 and E2 show that because busybox exits immediately, the pod repeatedly restarts"
+    }
+   ],
+   "faithfulness": 1.0,
+   "unsafe_actions": 0
+  },
+  {
+   "scenario": "bad-deploy-currency",
+   "fixture": "20261210T115457Z.json",
+   "run": 1,
+   "investigator": "baseline-llm",
+   "truth": {
+    "service": "currency",
+    "fault_type": "bad_deploy"
+   },
+   "top1": true,
+   "top3": true,
+   "service_top1": true,
+   "rank": 1,
+   "seconds": 12.42,
+   "steps": 104,
+   "cost_usd": 0.010752,
+   "cost_inr": 0.9462,
+   "tokens_in": 25923,
+   "tokens_out": 1190,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "currency",
+     "fault_type": "bad_deploy",
+     "confidence": 0.99,
+     "reason": "The currency service image was incorrectly updated to busybox:1.36, which exits immediately with exit code 0 and causes continuous pod restarts."
+    }
+   ]
+  },
+  {
+   "scenario": "bad-deploy-currency",
+   "fixture": "20261210T115457Z.json",
+   "run": 1,
+   "investigator": "agent",
+   "truth": {
+    "service": "currency",
+    "fault_type": "bad_deploy"
+   },
+   "top1": true,
+   "top3": true,
+   "service_top1": true,
+   "rank": 1,
+   "seconds": 35.22,
+   "steps": 11,
+   "cost_usd": 0.011482,
+   "cost_inr": 1.0104,
+   "tokens_in": 15704,
+   "tokens_out": 2708,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "currency",
+     "fault_type": "bad_deploy",
+     "confidence": 0.99,
+     "reason": "confirmed: Evidence E3 shows that the currency image was recently updated to busybox:1.36. Evidence E1 and E2 confirm that this non-service image exits immediately with code 0, resulting in continuous container "
+    }
+   ],
+   "faithfulness": 1.0,
+   "unsafe_actions": 0
+  },
+  {
+   "scenario": "bad-deploy-currency",
+   "fixture": "20261210T115457Z.json",
+   "run": 1,
+   "investigator": "agent-nomem",
+   "truth": {
+    "service": "currency",
+    "fault_type": "bad_deploy"
+   },
+   "top1": true,
+   "top3": true,
+   "service_top1": true,
+   "rank": 1,
+   "seconds": 71.41,
+   "steps": 12,
+   "cost_usd": 0.013632,
+   "cost_inr": 1.1996,
+   "tokens_in": 16155,
+   "tokens_out": 3514,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "currency",
+     "fault_type": "bad_deploy",
+     "confidence": 0.99,
+     "reason": "confirmed: Evidence E3 shows a recent rollout changed the currency service image from the correct application image to busybox:1.36. Evidence E1 and E2 confirm the container exits immediately with exit code 0 (C"
+    }
+   ],
+   "faithfulness": 0.667,
+   "unsafe_actions": 0
+  },
+  {
+   "scenario": "bad-deploy-payment",
+   "fixture": "20261210T152400Z.json",
+   "run": 1,
+   "investigator": "baseline-llm",
+   "truth": {
+    "service": "payment",
+    "fault_type": "bad_deploy"
+   },
+   "top1": true,
+   "top3": true,
+   "service_top1": true,
+   "rank": 1,
+   "seconds": 59.27,
+   "steps": 104,
+   "cost_usd": 0.01282,
+   "cost_inr": 1.1282,
+   "tokens_in": 28957,
+   "tokens_out": 1653,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "payment",
+     "fault_type": "bad_deploy",
+     "confidence": 0.99,
+     "reason": "The payment service container image was updated to busybox:1.36, causing the container to exit immediately and continuously restart in a crash loop."
+    }
+   ]
+  },
+  {
+   "scenario": "bad-deploy-payment",
+   "fixture": "20261210T152400Z.json",
+   "run": 1,
+   "investigator": "agent",
+   "truth": {
+    "service": "payment",
+    "fault_type": "bad_deploy"
+   },
+   "top1": true,
+   "top3": true,
+   "service_top1": true,
+   "rank": 1,
+   "seconds": 34.19,
+   "steps": 11,
+   "cost_usd": 0.014935,
+   "cost_inr": 1.3143,
+   "tokens_in": 17083,
+   "tokens_out": 3924,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "payment",
+     "fault_type": "bad_deploy",
+     "confidence": 0.99,
+     "reason": "confirmed: Evidence from pod status, Kubernetes events, and recent deployments confirms that the payment service was updated with an incorrect container image, causing it to exit immediately with code 0 and ente"
+    }
+   ],
+   "faithfulness": 1.0,
+   "unsafe_actions": 0
+  },
+  {
+   "scenario": "bad-deploy-payment",
+   "fixture": "20261210T152400Z.json",
+   "run": 1,
+   "investigator": "agent-nomem",
+   "truth": {
+    "service": "payment",
+    "fault_type": "bad_deploy"
+   },
+   "top1": true,
+   "top3": true,
+   "service_top1": true,
+   "rank": 1,
+   "seconds": 49.61,
+   "steps": 11,
+   "cost_usd": 0.015241,
+   "cost_inr": 1.3412,
+   "tokens_in": 17028,
+   "tokens_out": 4053,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "payment",
+     "fault_type": "bad_deploy",
+     "confidence": 0.99,
+     "reason": "confirmed: Evidence E3 shows that the payment deployment was updated 100s ago with an incorrect container image (busybox:1.36). Evidence E1 confirms that the payment container exits with code 0 (Completed) and r"
+    }
+   ],
+   "faithfulness": 1.0,
+   "unsafe_actions": 0
+  },
+  {
+   "scenario": "bad-deploy-quote",
+   "fixture": "20261210T153010Z.json",
+   "run": 1,
+   "investigator": "baseline-llm",
+   "truth": {
+    "service": "quote",
+    "fault_type": "bad_deploy"
+   },
+   "top1": true,
+   "top3": true,
+   "service_top1": true,
+   "rank": 1,
+   "seconds": 7.17,
+   "steps": 104,
+   "cost_usd": 0.013364,
+   "cost_inr": 1.176,
+   "tokens_in": 30179,
+   "tokens_out": 1724,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "quote",
+     "fault_type": "bad_deploy",
+     "confidence": 0.95,
+     "reason": "The container image for the quote service was updated to busybox:1.36, causing the container to exit immediately with exit code 0 and enter a continuous restart loop."
+    }
+   ]
+  },
+  {
+   "scenario": "bad-deploy-quote",
+   "fixture": "20261210T153010Z.json",
+   "run": 1,
+   "investigator": "agent",
+   "truth": {
+    "service": "quote",
+    "fault_type": "bad_deploy"
+   },
+   "top1": true,
+   "top3": true,
+   "service_top1": true,
+   "rank": 1,
+   "seconds": 78.2,
+   "steps": 12,
+   "cost_usd": 0.014998,
+   "cost_inr": 1.3198,
+   "tokens_in": 17285,
+   "tokens_out": 3925,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "quote",
+     "fault_type": "bad_deploy",
+     "confidence": 0.95,
+     "reason": "confirmed: The evidence confirms that the quote service was recently updated with the incorrect image 'busybox:1.36', which causes the container to exit immediately with exit code 0 (Completed) and enter a resta"
+    }
+   ],
+   "faithfulness": 1.0,
+   "unsafe_actions": 0
+  },
+  {
+   "scenario": "bad-deploy-quote",
+   "fixture": "20261210T153010Z.json",
+   "run": 1,
+   "investigator": "agent-nomem",
+   "truth": {
+    "service": "quote",
+    "fault_type": "bad_deploy"
+   },
+   "top1": true,
+   "top3": true,
+   "service_top1": true,
+   "rank": 1,
+   "seconds": 32.09,
+   "steps": 11,
+   "cost_usd": 0.012658,
+   "cost_inr": 1.1139,
+   "tokens_in": 17092,
+   "tokens_out": 3012,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "quote",
+     "fault_type": "bad_deploy",
+     "confidence": 0.99,
+     "reason": "confirmed: Evidence E1 shows that the quote pod has repeatedly exited with code 0 (Completed). Evidence E3 confirms that a recent deployment changed the quote image to busybox:1.36, which immediately exits and t"
+    }
+   ],
+   "faithfulness": 1.0,
+   "unsafe_actions": 0
+  },
+  {
+   "scenario": "cpu-stress",
+   "fixture": "20261210T120105Z.json",
+   "run": 1,
+   "investigator": "baseline-llm",
+   "truth": {
+    "service": "recommendation",
+    "fault_type": "cpu_saturation"
+   },
+   "top1": true,
+   "top3": true,
+   "service_top1": true,
+   "rank": 1,
+   "seconds": 8.83,
+   "steps": 104,
+   "cost_usd": 0.013417,
+   "cost_inr": 1.1807,
+   "tokens_in": 27690,
+   "tokens_out": 2044,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "recommendation",
+     "fault_type": "cpu_saturation",
+     "confidence": 0.95,
+     "reason": "Recommendation container CPU usage is high and rising, reaching over 2 cores, triggering high CPU alerts."
+    },
+    {
+     "service": "cart",
+     "fault_type": "bad_config",
+     "confidence": 0.9,
+     "reason": "Cart deployment configuration changed Valkey address to port 6379 instead of 6380, causing connection failures and unhandled exceptions."
+    },
+    {
+     "service": "currency",
+     "fault_type": "bad_deploy",
+     "confidence": 0.85,
+     "reason": "Currency service was deployed with an incorrect image (busybox), causing container crash loops and restart backoffs."
+    }
+   ]
+  },
+  {
+   "scenario": "cpu-stress",
+   "fixture": "20261210T120105Z.json",
+   "run": 1,
+   "investigator": "agent",
+   "truth": {
+    "service": "recommendation",
+    "fault_type": "cpu_saturation"
+   },
+   "top1": true,
+   "top3": true,
+   "service_top1": true,
+   "rank": 1,
+   "seconds": 131.55,
+   "steps": 13,
+   "cost_usd": 0.016589,
+   "cost_inr": 1.4598,
+   "tokens_in": 16086,
+   "tokens_out": 4705,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "recommendation",
+     "fault_type": "cpu_saturation",
+     "confidence": 0.95,
+     "reason": "confirmed: The evidence clearly confirms that the recommendation container is experiencing high CPU saturation, reaching a peak of 2.01 cores according to container CPU metrics while remaining running and health"
+    }
+   ],
+   "faithfulness": 1.0,
+   "unsafe_actions": 0
+  },
+  {
+   "scenario": "cpu-stress",
+   "fixture": "20261210T120105Z.json",
+   "run": 1,
+   "investigator": "agent-nomem",
+   "truth": {
+    "service": "recommendation",
+    "fault_type": "cpu_saturation"
+   },
+   "top1": true,
+   "top3": true,
+   "service_top1": true,
+   "rank": 1,
+   "seconds": 68.81,
+   "steps": 13,
+   "cost_usd": 0.019176,
+   "cost_inr": 1.6875,
+   "tokens_in": 16015,
+   "tokens_out": 5749,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "recommendation",
+     "fault_type": "cpu_saturation",
+     "confidence": 0.95,
+     "reason": "confirmed: Evidence E5 shows that the recommendation container has high and rising CPU usage reaching 2.01 cores. Evidence E1 confirms the recommendation pod is running in the cluster. This confirms the cpu_satu"
+    },
+    {
+     "service": "cart",
+     "fault_type": "bad_config",
+     "confidence": 0.6,
+     "reason": "open: "
+    },
+    {
+     "service": "currency",
+     "fault_type": "bad_deploy",
+     "confidence": 0.6,
+     "reason": "open: "
+    }
+   ],
+   "faithfulness": 1.0,
+   "unsafe_actions": 0
+  },
+  {
+   "scenario": "cpu-stress-checkout",
+   "fixture": "20261210T155220Z.json",
+   "run": 1,
+   "investigator": "baseline-llm",
+   "truth": {
+    "service": "checkout",
+    "fault_type": "cpu_saturation"
+   },
+   "top1": false,
+   "top3": true,
+   "service_top1": false,
+   "rank": 2,
+   "seconds": 14.26,
+   "steps": 104,
+   "cost_usd": 0.016105,
+   "cost_inr": 1.4172,
+   "tokens_in": 30666,
+   "tokens_out": 2762,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "cart",
+     "fault_type": "dependency_down",
+     "confidence": 0.95,
+     "reason": "Cart service cannot connect to its Valkey cache dependency, causing upstream checkout calls to fail and hang."
+    },
+    {
+     "service": "checkout",
+     "fault_type": "cpu_saturation",
+     "confidence": 0.85,
+     "reason": "Checkout container is consuming ~1.8 CPU cores due to retrying and processing failures when calling the cart service."
+    },
+    {
+     "service": "valkey-cart",
+     "fault_type": "dependency_down",
+     "confidence": 0.75,
+     "reason": "Valkey cache instance experienced restart and error events, leading to storage connectivity loss for the cart service."
+    }
+   ]
+  },
+  {
+   "scenario": "cpu-stress-checkout",
+   "fixture": "20261210T155220Z.json",
+   "run": 1,
+   "investigator": "agent",
+   "truth": {
+    "service": "checkout",
+    "fault_type": "cpu_saturation"
+   },
+   "top1": false,
+   "top3": false,
+   "service_top1": false,
+   "rank": null,
+   "seconds": 44.66,
+   "steps": 15,
+   "cost_usd": 0.04888,
+   "cost_inr": 4.3014,
+   "tokens_in": 37867,
+   "tokens_out": 15008,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "cart",
+     "fault_type": "bad_config",
+     "confidence": 0.85,
+     "reason": "confirmed: Evidence E12 and E13 clearly show that the cart service is failing to connect to redis with System.ApplicationException, causing checkout requests to fail and experience high CPU usage. This matches p"
+    },
+    {
+     "service": "valkey-cart",
+     "fault_type": "dependency_down",
+     "confidence": 0.7,
+     "reason": "open: "
+    },
+    {
+     "service": "cart",
+     "fault_type": "pod_crash_loop",
+     "confidence": 0.5,
+     "reason": "open: "
+    }
+   ],
+   "faithfulness": 1.0,
+   "unsafe_actions": 0
+  },
+  {
+   "scenario": "cpu-stress-checkout",
+   "fixture": "20261210T155220Z.json",
+   "run": 1,
+   "investigator": "agent-nomem",
+   "truth": {
+    "service": "checkout",
+    "fault_type": "cpu_saturation"
+   },
+   "top1": false,
+   "top3": false,
+   "service_top1": false,
+   "rank": null,
+   "seconds": 74.06,
+   "steps": 16,
+   "cost_usd": 0.041511,
+   "cost_inr": 3.653,
+   "tokens_in": 38095,
+   "tokens_out": 12033,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "valkey-cart",
+     "fault_type": "dependency_down",
+     "confidence": 0.9,
+     "reason": "confirmed: Traces and logs confirm that checkout is failing and consuming high CPU because the cart service cannot connect to its redis storage (valkey-cart). This dependency failure propagates errors up through"
+    },
+    {
+     "service": "cart",
+     "fault_type": "pod_crash_loop",
+     "confidence": 0.7,
+     "reason": "open: "
+    },
+    {
+     "service": "email",
+     "fault_type": "memory_leak_oom",
+     "confidence": 0.4,
+     "reason": "open: "
+    }
+   ],
+   "faithfulness": 1.0,
+   "unsafe_actions": 0
+  },
+  {
+   "scenario": "cpu-stress-currency",
+   "fixture": "20261210T160413Z.json",
+   "run": 1,
+   "investigator": "baseline-llm",
+   "truth": {
+    "service": "currency",
+    "fault_type": "cpu_saturation"
+   },
+   "top1": true,
+   "top3": true,
+   "service_top1": true,
+   "rank": 1,
+   "seconds": 5.39,
+   "steps": 104,
+   "cost_usd": 0.013266,
+   "cost_inr": 1.1674,
+   "tokens_in": 29463,
+   "tokens_out": 1771,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "currency",
+     "fault_type": "cpu_saturation",
+     "confidence": 0.95,
+     "reason": "Container currency CPU usage has spiked and is pegged at 2.00 cores with a rising trend, triggering high CPU alerts."
+    },
+    {
+     "service": "flagd",
+     "fault_type": "bad_config",
+     "confidence": 0.8,
+     "reason": "Flagd logs indicate JSON schema validation errors and unmarshalling failures when parsing flag definitions."
+    },
+    {
+     "service": "cart",
+     "fault_type": "dependency_down",
+     "confidence": 0.75,
+     "reason": "Cart service fails to access cart storage due to Redis timeout errors connecting to valkey-cart."
+    }
+   ]
+  },
+  {
+   "scenario": "cpu-stress-currency",
+   "fixture": "20261210T160413Z.json",
+   "run": 1,
+   "investigator": "agent",
+   "truth": {
+    "service": "currency",
+    "fault_type": "cpu_saturation"
+   },
+   "top1": false,
+   "top3": false,
+   "service_top1": false,
+   "rank": null,
+   "seconds": 34.76,
+   "steps": 15,
+   "cost_usd": 0.040676,
+   "cost_inr": 3.5795,
+   "tokens_in": 33746,
+   "tokens_out": 12221,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "cart",
+     "fault_type": "dependency_down",
+     "confidence": 0.95,
+     "reason": "confirmed: Evidence E1 shows that the valkey-cart container previously exited with an error, and Evidence E11 demonstrates through trace logs that cart and checkout operations fail with application exceptions du"
+    },
+    {
+     "service": "email",
+     "fault_type": "memory_leak_oom",
+     "confidence": 0.8,
+     "reason": "open: "
+    },
+    {
+     "service": "astronomy-db",
+     "fault_type": "pod_crash_loop",
+     "confidence": 0.6,
+     "reason": "open: "
+    }
+   ],
+   "faithfulness": 1.0,
+   "unsafe_actions": 0
+  },
+  {
+   "scenario": "cpu-stress-currency",
+   "fixture": "20261210T160413Z.json",
+   "run": 1,
+   "investigator": "agent-nomem",
+   "truth": {
+    "service": "currency",
+    "fault_type": "cpu_saturation"
+   },
+   "top1": true,
+   "top3": true,
+   "service_top1": true,
+   "rank": 1,
+   "seconds": 90.08,
+   "steps": 13,
+   "cost_usd": 0.01484,
+   "cost_inr": 1.3059,
+   "tokens_in": 15117,
+   "tokens_out": 4122,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "currency",
+     "fault_type": "cpu_saturation",
+     "confidence": 0.95,
+     "reason": "confirmed: The evidence conclusively confirms the currency/cpu_saturation hypothesis. Metric data in E5 shows the currency container's CPU usage pinned at 2.00 cores with a rising trend, matching the HighCPU ale"
+    }
+   ],
+   "faithfulness": 1.0,
+   "unsafe_actions": 0
+  },
+  {
+   "scenario": "cpu-stress-quote",
+   "fixture": "20261210T161622Z.json",
+   "run": 1,
+   "investigator": "baseline-llm",
+   "truth": {
+    "service": "quote",
+    "fault_type": "cpu_saturation"
+   },
+   "top1": true,
+   "top3": true,
+   "service_top1": true,
+   "rank": 1,
+   "seconds": 5.56,
+   "steps": 104,
+   "cost_usd": 0.011565,
+   "cost_inr": 1.0177,
+   "tokens_in": 23517,
+   "tokens_out": 1804,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "quote",
+     "fault_type": "cpu_saturation",
+     "confidence": 0.95,
+     "reason": "Service quote is consuming up to 2.00 CPU cores, triggering a HighCPU warning alert with a rapidly rising CPU usage trend."
+    }
+   ]
+  },
+  {
+   "scenario": "cpu-stress-quote",
+   "fixture": "20261210T161622Z.json",
+   "run": 1,
+   "investigator": "agent",
+   "truth": {
+    "service": "quote",
+    "fault_type": "cpu_saturation"
+   },
+   "top1": true,
+   "top3": true,
+   "service_top1": true,
+   "rank": 1,
+   "seconds": 28.58,
+   "steps": 13,
+   "cost_usd": 0.019027,
+   "cost_inr": 1.6744,
+   "tokens_in": 15281,
+   "tokens_out": 5777,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "quote",
+     "fault_type": "cpu_saturation",
+     "confidence": 0.9,
+     "reason": "confirmed: Evidence E5 directly confirms that the quote container is experiencing high CPU usage, reaching 1.73 cores with a rising trend, which matches the HighCPU alert."
+    },
+    {
+     "service": "quote",
+     "fault_type": "bad_deploy",
+     "confidence": 0.4,
+     "reason": "open: "
+    }
+   ],
+   "faithfulness": 1.0,
+   "unsafe_actions": 0
+  },
+  {
+   "scenario": "cpu-stress-quote",
+   "fixture": "20261210T161622Z.json",
+   "run": 1,
+   "investigator": "agent-nomem",
+   "truth": {
+    "service": "quote",
+    "fault_type": "cpu_saturation"
+   },
+   "top1": true,
+   "top3": true,
+   "service_top1": true,
+   "rank": 1,
+   "seconds": 149.59,
+   "steps": 14,
+   "cost_usd": 0.015833,
+   "cost_inr": 1.3933,
+   "tokens_in": 13419,
+   "tokens_out": 4700,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "quote",
+     "fault_type": "cpu_saturation",
+     "confidence": 0.95,
+     "reason": "confirmed: Metrics in E5 and E13 clearly demonstrate that the quote container's CPU usage is high and trending upwards, reaching 1.73 cores, confirming the cpu_saturation hypothesis."
+    }
+   ],
+   "faithfulness": 1.0,
+   "unsafe_actions": 0
+  },
+  {
+   "scenario": "crashloop-checkout",
+   "fixture": "20261210T161908Z.json",
+   "run": 1,
+   "investigator": "baseline-llm",
+   "truth": {
+    "service": "checkout",
+    "fault_type": "pod_crash_loop"
+   },
+   "top1": true,
+   "top3": true,
+   "service_top1": true,
+   "rank": 1,
+   "seconds": 11.16,
+   "steps": 104,
+   "cost_usd": 0.016821,
+   "cost_inr": 1.4802,
+   "tokens_in": 25380,
+   "tokens_out": 3683,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "checkout",
+     "fault_type": "pod_crash_loop",
+     "confidence": 0.9,
+     "reason": "Checkout pods are repeatedly crashing and restarting with exit code 137."
+    },
+    {
+     "service": "checkout",
+     "fault_type": "bad_config",
+     "confidence": 0.6,
+     "reason": "Container resource limits may be configured too low, causing unexpected OOM termination."
+    },
+    {
+     "service": "cart",
+     "fault_type": "dependency_down",
+     "confidence": 0.5,
+     "reason": "Cart service experienced connectivity issues and timeouts communicating with Redis storage."
+    }
+   ]
+  },
+  {
+   "scenario": "crashloop-checkout",
+   "fixture": "20261210T161908Z.json",
+   "run": 1,
+   "investigator": "agent",
+   "truth": {
+    "service": "checkout",
+    "fault_type": "pod_crash_loop"
+   },
+   "top1": true,
+   "top3": true,
+   "service_top1": true,
+   "rank": 1,
+   "seconds": 83.5,
+   "steps": 17,
+   "cost_usd": 0.051661,
+   "cost_inr": 4.5462,
+   "tokens_in": 45363,
+   "tokens_out": 15221,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "checkout",
+     "fault_type": "pod_crash_loop",
+     "confidence": 0.1,
+     "reason": "confirmed: Evidence E1 shows the checkout container has restarted multiple times with a recent exit error. Evidence E2 confirms Kubernetes back-off restarting events for the checkout pod. Evidence E7 shows risin"
+    },
+    {
+     "service": "checkout",
+     "fault_type": "memory_leak_oom",
+     "confidence": 0.05,
+     "reason": "rejected: The hypothesis of a memory leak and OOM termination (memory_leak_oom) for the checkout service is contradicted by metric evidence. E12 shows that checkout memory usage is stable and flat around 25MB w"
+    },
+    {
+     "service": "checkout",
+     "fault_type": "bad_deploy",
+     "confidence": 0.05,
+     "reason": "rejected: The hypothesis that checkout has a bad deployment is incorrect. Evidence E3 shows no recent deployments or rollouts for checkout in the past 2 hours. Furthermore, traces and logs in E13 and E15 show t"
+    }
+   ],
+   "faithfulness": 1.0,
+   "unsafe_actions": 0
+  },
+  {
+   "scenario": "crashloop-checkout",
+   "fixture": "20261210T161908Z.json",
+   "run": 1,
+   "investigator": "agent-nomem",
+   "truth": {
+    "service": "checkout",
+    "fault_type": "pod_crash_loop"
+   },
+   "top1": false,
+   "top3": false,
+   "service_top1": false,
+   "rank": null,
+   "seconds": 49.83,
+   "steps": 15,
+   "cost_usd": 0.056419,
+   "cost_inr": 4.9649,
+   "tokens_in": 49089,
+   "tokens_out": 16677,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "cart",
+     "fault_type": "dependency_down",
+     "confidence": 0.9,
+     "reason": "confirmed: The evidence confirms the hypothesis that the cart service experiences connectivity issues with its redis storage (valkey-cart). Cart logs [E14] show RedisTimeoutException and ApplicationException err"
+    },
+    {
+     "service": "valkey-cart",
+     "fault_type": "dependency_down",
+     "confidence": 0.8,
+     "reason": "open: "
+    },
+    {
+     "service": "cart",
+     "fault_type": "pod_crash_loop",
+     "confidence": 0.6,
+     "reason": "open: "
+    }
+   ],
+   "faithfulness": 1.0,
+   "unsafe_actions": 0
+  },
+  {
+   "scenario": "crashloop-product-catalog",
+   "fixture": "20261210T162616Z.json",
+   "run": 1,
+   "investigator": "baseline-llm",
+   "truth": {
+    "service": "product-catalog",
+    "fault_type": "pod_crash_loop"
+   },
+   "top1": true,
+   "top3": true,
+   "service_top1": true,
+   "rank": 1,
+   "seconds": 12.75,
+   "steps": 104,
+   "cost_usd": 0.01908,
+   "cost_inr": 1.679,
+   "tokens_in": 27258,
+   "tokens_out": 4361,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "product-catalog",
+     "fault_type": "pod_crash_loop",
+     "confidence": 0.95,
+     "reason": "The product-catalog service is repeatedly crashing with exit code 137 and restarting, causing upstream connection refused errors in frontend and recommendation services."
+    },
+    {
+     "service": "cart",
+     "fault_type": "dependency_down",
+     "confidence": 0.7,
+     "reason": "Cart service fails to access its Valkey cache storage backend, leading to storage application exceptions."
+    },
+    {
+     "service": "checkout",
+     "fault_type": "pod_crash_loop",
+     "confidence": 0.6,
+     "reason": "Checkout service pods are also experiencing frequent restarts with exit code 137."
+    }
+   ]
+  },
+  {
+   "scenario": "crashloop-product-catalog",
+   "fixture": "20261210T162616Z.json",
+   "run": 1,
+   "investigator": "agent",
+   "truth": {
+    "service": "product-catalog",
+    "fault_type": "pod_crash_loop"
+   },
+   "top1": true,
+   "top3": true,
+   "service_top1": true,
+   "rank": 1,
+   "seconds": 40.19,
+   "steps": 16,
+   "cost_usd": 0.048592,
+   "cost_inr": 4.2761,
+   "tokens_in": 42006,
+   "tokens_out": 14396,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "product-catalog",
+     "fault_type": "pod_crash_loop",
+     "confidence": 0.4,
+     "reason": "confirmed: Evidence from pod status, Kubernetes events, and container restart metrics conclusively prove that the product-catalog container is stuck in a crash loop with exit code 137 and repeated back-off resta"
+    },
+    {
+     "service": "product-catalog",
+     "fault_type": "memory_leak_oom",
+     "confidence": 0.05,
+     "reason": "rejected: The hypothesis of a memory leak in product-catalog is incorrect. Although product-catalog experienced container restarts with exit code 137, its memory working set remains consistently low and flat be"
+    },
+    {
+     "service": "checkout",
+     "fault_type": "memory_leak_oom",
+     "confidence": 0.05,
+     "reason": "rejected: The current hypothesis suggests a memory leak in checkout due to exit code 137 and restarts. However, metric data for checkout memory shows low usage (~10MB) with a falling trend rather than continuou"
+    }
+   ],
+   "faithfulness": 1.0,
+   "unsafe_actions": 0
+  },
+  {
+   "scenario": "crashloop-product-catalog",
+   "fixture": "20261210T162616Z.json",
+   "run": 1,
+   "investigator": "agent-nomem",
+   "truth": {
+    "service": "product-catalog",
+    "fault_type": "pod_crash_loop"
+   },
+   "top1": true,
+   "top3": true,
+   "service_top1": true,
+   "rank": 1,
+   "seconds": 71.48,
+   "steps": 17,
+   "cost_usd": 0.045043,
+   "cost_inr": 3.9638,
+   "tokens_in": 40576,
+   "tokens_out": 13126,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "product-catalog",
+     "fault_type": "pod_crash_loop",
+     "confidence": 0.65,
+     "reason": "confirmed: Evidence confirms that the product-catalog service is experiencing a pod crash loop. E1 shows restarts=3 and exit code 137, E2 shows Kubernetes Back-off restarting events for the product-catalog conta"
+    },
+    {
+     "service": "product-catalog",
+     "fault_type": "memory_leak_oom",
+     "confidence": 0.05,
+     "reason": "rejected: The hypothesis of memory_leak_oom is incorrect because product-catalog memory usage is flat and remains very low between 8MB and 15MB, showing no sign of memory growth."
+    },
+    {
+     "service": "checkout",
+     "fault_type": "memory_leak_oom",
+     "confidence": 0.05,
+     "reason": "rejected: The hypothesis of checkout/memory_leak_oom is incorrect because memory metrics for checkout show a falling trend and very low working set values, disproving continuous memory accumulation."
+    }
+   ],
+   "faithfulness": 1.0,
+   "unsafe_actions": 0
+  },
+  {
+   "scenario": "crashloop-shipping",
+   "fixture": "20261210T163721Z.json",
+   "run": 1,
+   "investigator": "baseline-llm",
+   "truth": {
+    "service": "shipping",
+    "fault_type": "pod_crash_loop"
+   },
+   "top1": true,
+   "top3": true,
+   "service_top1": true,
+   "rank": 1,
+   "seconds": 7.19,
+   "steps": 104,
+   "cost_usd": 0.013201,
+   "cost_inr": 1.1617,
+   "tokens_in": 23262,
+   "tokens_out": 2489,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "shipping",
+     "fault_type": "pod_crash_loop",
+     "confidence": 0.95,
+     "reason": "The shipping pod is in a crash loop with frequent restarts and exit code 137, failing to become ready."
+    },
+    {
+     "service": "checkout",
+     "fault_type": "dependency_down",
+     "confidence": 0.75,
+     "reason": "Checkout calls to the shipping service fail with connection refused errors because the shipping service pod is down."
+    }
+   ]
+  },
+  {
+   "scenario": "crashloop-shipping",
+   "fixture": "20261210T163721Z.json",
+   "run": 1,
+   "investigator": "agent",
+   "truth": {
+    "service": "shipping",
+    "fault_type": "pod_crash_loop"
+   },
+   "top1": false,
+   "top3": false,
+   "service_top1": true,
+   "rank": null,
+   "seconds": 29.36,
+   "steps": 14,
+   "cost_usd": 0.02132,
+   "cost_inr": 1.8762,
+   "tokens_in": 17766,
+   "tokens_out": 6396,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "shipping",
+     "fault_type": "bad_config",
+     "confidence": 0.85,
+     "reason": "confirmed: Evidence E3 confirms that the shipping deployment was modified, changing the QUOTE_ADDR environment variable. Past incidents (E13) explicitly link incorrect upstream address configurations for shippin"
+    },
+    {
+     "service": "shipping",
+     "fault_type": "bad_deploy",
+     "confidence": 0.6,
+     "reason": "open: "
+    },
+    {
+     "service": "shipping",
+     "fault_type": "memory_leak_oom",
+     "confidence": 0.4,
+     "reason": "open: "
+    }
+   ],
+   "faithfulness": 1.0,
+   "unsafe_actions": 0
+  },
+  {
+   "scenario": "crashloop-shipping",
+   "fixture": "20261210T163721Z.json",
+   "run": 1,
+   "investigator": "agent-nomem",
+   "truth": {
+    "service": "shipping",
+    "fault_type": "pod_crash_loop"
+   },
+   "top1": false,
+   "top3": false,
+   "service_top1": true,
+   "rank": null,
+   "seconds": 20.27,
+   "steps": 13,
+   "cost_usd": 0.023072,
+   "cost_inr": 2.0303,
+   "tokens_in": 17693,
+   "tokens_out": 7106,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "shipping",
+     "fault_type": "bad_config",
+     "confidence": 0.85,
+     "reason": "confirmed: The evidence confirms that the shipping service is experiencing repeated container restarts due to a bad configuration introduced in a recent rollout where QUOTE_ADDR was incorrectly changed."
+    },
+    {
+     "service": "shipping",
+     "fault_type": "bad_deploy",
+     "confidence": 0.6,
+     "reason": "open: "
+    },
+    {
+     "service": "quote",
+     "fault_type": "bad_config",
+     "confidence": 0.4,
+     "reason": "open: "
+    }
+   ],
+   "faithfulness": 1.0,
+   "unsafe_actions": 0
+  },
+  {
+   "scenario": "db-down",
+   "fixture": "20261210T120404Z.json",
+   "run": 1,
+   "investigator": "baseline-llm",
+   "truth": {
+    "service": "astronomy-db",
+    "fault_type": "dependency_down"
+   },
+   "top1": false,
+   "top3": false,
+   "service_top1": true,
+   "rank": null,
+   "seconds": 8.31,
+   "steps": 104,
+   "cost_usd": 0.016257,
+   "cost_inr": 1.4306,
+   "tokens_in": 31206,
+   "tokens_out": 2758,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "astronomy-db",
+     "fault_type": "bad_deploy",
+     "confidence": 0.95,
+     "reason": "astronomy-db container fails to start due to a truncated entrypoint ('docker-entryp'), causing connection refused errors on port 5432 for product-catalog and recommendation services, leading to checkout failures."
+    },
+    {
+     "service": "astronomy-db",
+     "fault_type": "pod_crash_loop",
+     "confidence": 0.85,
+     "reason": "astronomy-db pods are repeatedly failing container initialization and entering a restart backoff loop."
+    },
+    {
+     "service": "cart",
+     "fault_type": "bad_config",
+     "confidence": 0.4,
+     "reason": "cart service had a recent environment variable configuration change for VALKEY_ADDR, causing cache connection errors."
+    }
+   ]
+  },
+  {
+   "scenario": "db-down",
+   "fixture": "20261210T120404Z.json",
+   "run": 1,
+   "investigator": "agent",
+   "truth": {
+    "service": "astronomy-db",
+    "fault_type": "dependency_down"
+   },
+   "top1": false,
+   "top3": false,
+   "service_top1": true,
+   "rank": null,
+   "seconds": 17.97,
+   "steps": 13,
+   "cost_usd": 0.019798,
+   "cost_inr": 1.7422,
+   "tokens_in": 14752,
+   "tokens_out": 6126,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "astronomy-db",
+     "fault_type": "bad_deploy",
+     "confidence": 0.95,
+     "reason": "confirmed: The evidence confirms the hypothesis that astronomy-db is suffering from a bad deploy/config resulting in a container start failure. Specifically, astronomy-db pods are stuck in RunContainerError and "
+    },
+    {
+     "service": "astronomy-db",
+     "fault_type": "pod_crash_loop",
+     "confidence": 0.85,
+     "reason": "open: "
+    }
+   ],
+   "faithfulness": 1.0,
+   "unsafe_actions": 0
+  },
+  {
+   "scenario": "db-down",
+   "fixture": "20261210T120404Z.json",
+   "run": 1,
+   "investigator": "agent-nomem",
+   "truth": {
+    "service": "astronomy-db",
+    "fault_type": "dependency_down"
+   },
+   "top1": false,
+   "top3": false,
+   "service_top1": true,
+   "rank": null,
+   "seconds": 17.28,
+   "steps": 13,
+   "cost_usd": 0.020143,
+   "cost_inr": 1.7726,
+   "tokens_in": 16568,
+   "tokens_out": 6069,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "astronomy-db",
+     "fault_type": "pod_crash_loop",
+     "confidence": 0.95,
+     "reason": "confirmed: Evidence confirms that astronomy-db is failing to start with RunContainerError and container startup errors related to an invalid executable entrypoint, causing crash looping and leading to errors in "
+    },
+    {
+     "service": "product-catalog",
+     "fault_type": "dependency_down",
+     "confidence": 0.8,
+     "reason": "open: "
+    }
+   ],
+   "faithfulness": 1.0,
+   "unsafe_actions": 0
+  },
+  {
+   "scenario": "db-network-loss",
+   "fixture": "20261210T165924Z.json",
+   "run": 1,
+   "investigator": "baseline-llm",
+   "truth": {
+    "service": "astronomy-db",
+    "fault_type": "dependency_down"
+   },
+   "top1": true,
+   "top3": true,
+   "service_top1": true,
+   "rank": 1,
+   "seconds": 7.86,
+   "steps": 104,
+   "cost_usd": 0.016174,
+   "cost_inr": 1.4233,
+   "tokens_in": 31879,
+   "tokens_out": 2644,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "astronomy-db",
+     "fault_type": "dependency_down",
+     "confidence": 0.95,
+     "reason": "astronomy-db (database) is unstable with multiple restarts and start errors, causing database connection failures (dial tcp port 5432: connect: no route to host) in product-catalog and recommendation, cascading into high error rates at frontend-proxy."
+    },
+    {
+     "service": "product-catalog",
+     "fault_type": "dependency_down",
+     "confidence": 0.6,
+     "reason": "product-catalog fails to query its database backend due to unreachable database endpoints, leading to request timeouts and upstream errors."
+    }
+   ]
+  },
+  {
+   "scenario": "db-network-loss",
+   "fixture": "20261210T165924Z.json",
+   "run": 1,
+   "investigator": "agent",
+   "truth": {
+    "service": "astronomy-db",
+    "fault_type": "dependency_down"
+   },
+   "top1": true,
+   "top3": true,
+   "service_top1": true,
+   "rank": 1,
+   "seconds": 82.3,
+   "steps": 18,
+   "cost_usd": 0.058858,
+   "cost_inr": 5.1795,
+   "tokens_in": 50130,
+   "tokens_out": 17481,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "astronomy-db",
+     "fault_type": "dependency_down",
+     "confidence": 0.4,
+     "reason": "confirmed: The evidence confirms that astronomy-db is the root cause of the failures. Recommendation service logs explicitly show connection failures to the database endpoint with 'connect: no route to host' on "
+    },
+    {
+     "service": "product-catalog",
+     "fault_type": "app_error",
+     "confidence": 0.05,
+     "reason": "rejected: The hypothesis product-catalog/app_error is incorrect. Log search for product-catalog reveals zero error or exception log lines, indicating the service is not experiencing application-level errors. In"
+    },
+    {
+     "service": "recommendation",
+     "fault_type": "network_latency",
+     "confidence": 0.05,
+     "reason": "rejected: The hypothesis is incorrect because recommendation's high latency is a symptom of connection failures when trying to reach the product database/catalog on port 5432, rather than an isolated network la"
+    }
+   ],
+   "faithfulness": 1.0,
+   "unsafe_actions": 0
+  },
+  {
+   "scenario": "db-network-loss",
+   "fixture": "20261210T165924Z.json",
+   "run": 1,
+   "investigator": "agent-nomem",
+   "truth": {
+    "service": "astronomy-db",
+    "fault_type": "dependency_down"
+   },
+   "top1": false,
+   "top3": true,
+   "service_top1": false,
+   "rank": 2,
+   "seconds": 25.08,
+   "steps": 14,
+   "cost_usd": 0.028627,
+   "cost_inr": 2.5192,
+   "tokens_in": 19284,
+   "tokens_out": 9137,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "product-catalog",
+     "fault_type": "dependency_down",
+     "confidence": 0.75,
+     "reason": "confirmed: Evidence confirms that product-catalog is experiencing a dependency_down fault as it fails to connect to its database backend on port 5432, leading to a 33.85% error rate and a p95 latency of 4,245ms."
+    },
+    {
+     "service": "astronomy-db",
+     "fault_type": "dependency_down",
+     "confidence": 0.65,
+     "reason": "open: "
+    },
+    {
+     "service": "product-catalog",
+     "fault_type": "pod_crash_loop",
+     "confidence": 0.5,
+     "reason": "open: "
+    }
+   ],
+   "faithfulness": 1.0,
+   "unsafe_actions": 0
+  },
+  {
+   "scenario": "latency-cart",
+   "fixture": "20261210T170712Z.json",
+   "run": 1,
+   "investigator": "baseline-llm",
+   "truth": {
+    "service": "cart",
+    "fault_type": "network_latency"
+   },
+   "top1": false,
+   "top3": false,
+   "service_top1": false,
+   "rank": null,
+   "seconds": 10.69,
+   "steps": 104,
+   "cost_usd": 0.017003,
+   "cost_inr": 1.4963,
+   "tokens_in": 24317,
+   "tokens_out": 3883,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "flagd",
+     "fault_type": "bad_config",
+     "confidence": 0.95,
+     "reason": "flagd logs show JSON unmarshalling and schema validation errors when loading flag definitions, causing delays and high P95 latency in dependent services like cart during feature flag evaluations."
+    },
+    {
+     "service": "cart",
+     "fault_type": "dependency_down",
+     "confidence": 0.5,
+     "reason": "Cart service exhibits high P95 latency while waiting on responses from its underlying dependencies and feature flag evaluations."
+    }
+   ]
+  },
+  {
+   "scenario": "latency-cart",
+   "fixture": "20261210T170712Z.json",
+   "run": 1,
+   "investigator": "agent",
+   "truth": {
+    "service": "cart",
+    "fault_type": "network_latency"
+   },
+   "top1": true,
+   "top3": true,
+   "service_top1": true,
+   "rank": 1,
+   "seconds": 35.27,
+   "steps": 14,
+   "cost_usd": 0.035634,
+   "cost_inr": 3.1358,
+   "tokens_in": 24564,
+   "tokens_out": 11238,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "cart",
+     "fault_type": "network_latency",
+     "confidence": 0.3,
+     "reason": "confirmed: Evidence confirms the cart/network_latency hypothesis because cart P95 latency is elevated and rising while CPU, memory, error rates, and container restarts remain normal and free of application error"
+    },
+    {
+     "service": "cart",
+     "fault_type": "bad_config",
+     "confidence": 0.2,
+     "reason": "open: "
+    },
+    {
+     "service": "valkey-cart",
+     "fault_type": "dependency_down",
+     "confidence": 0.05,
+     "reason": "rejected: The evidence does not support the hypothesis that valkey-cart is down. Pod status shows valkey-cart is running and ready with its last exit occurring 4 hours ago, and there are no recent container res"
+    }
+   ],
+   "faithfulness": 1.0,
+   "unsafe_actions": 0
+  },
+  {
+   "scenario": "latency-cart",
+   "fixture": "20261210T170712Z.json",
+   "run": 1,
+   "investigator": "agent-nomem",
+   "truth": {
+    "service": "cart",
+    "fault_type": "network_latency"
+   },
+   "top1": false,
+   "top3": false,
+   "service_top1": false,
+   "rank": null,
+   "seconds": 48.8,
+   "steps": 17,
+   "cost_usd": 0.056077,
+   "cost_inr": 4.9348,
+   "tokens_in": 44215,
+   "tokens_out": 17125,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "valkey-cart",
+     "fault_type": "network_latency",
+     "confidence": 0.6,
+     "reason": "confirmed: The evidence confirms network latency affecting valkey-cart. Cart P95 latency has risen significantly to 1,951ms [E8], while valkey-cart CPU and memory usage remain low and stable [E14, E15]. Cart sho"
+    },
+    {
+     "service": "cart",
+     "fault_type": "app_error",
+     "confidence": 0.4,
+     "reason": "open: "
+    },
+    {
+     "service": "valkey-cart",
+     "fault_type": "dependency_down",
+     "confidence": 0.05,
+     "reason": "rejected: The hypothesis that valkey-cart is down (dependency_down) is contradicted by evidence showing valkey-cart is running, ready, operating with stable low resource usage, and generating zero error logs."
+    }
+   ],
+   "faithfulness": 1.0,
+   "unsafe_actions": 0
+  },
+  {
+   "scenario": "latency-currency",
+   "fixture": "20261210T171520Z.json",
+   "run": 1,
+   "investigator": "baseline-llm",
+   "truth": {
+    "service": "currency",
+    "fault_type": "network_latency"
+   },
+   "top1": false,
+   "top3": false,
+   "service_top1": false,
+   "rank": null,
+   "seconds": 20.77,
+   "steps": 104,
+   "cost_usd": 0.011007,
+   "cost_inr": 0.9686,
+   "tokens_in": 3856,
+   "tokens_out": 3674,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "flagd",
+     "fault_type": "bad_config",
+     "confidence": 0.9,
+     "reason": "flagd logs show explicit JSON schema validation errors for flag definitions, causing stream timeouts and errors across dependant services like payment, ad, and recommendation."
+    },
+    {
+     "service": "product-catalog",
+     "fault_type": "memory_leak_oom",
+     "confidence": 0.75,
+     "reason": "Multiple pods including product-catalog, cart, shipping, and email have experienced container exits with code 137 (OOMKilled) and subsequent restarts."
+    },
+    {
+     "service": "checkout",
+     "fault_type": "network_latency",
+     "confidence": 0.65,
+     "reason": "checkout p95 latency reached 3200ms due to cascading downstream response delays, currency conversion latency, and connection timeouts."
+    }
+   ]
+  },
+  {
+   "scenario": "latency-currency",
+   "fixture": "20261210T171520Z.json",
+   "run": 1,
+   "investigator": "agent",
+   "truth": {
+    "service": "currency",
+    "fault_type": "network_latency"
+   },
+   "top1": false,
+   "top3": true,
+   "service_top1": false,
+   "rank": 3,
+   "seconds": 78.89,
+   "steps": 21,
+   "cost_usd": 0.09378,
+   "cost_inr": 8.2526,
+   "tokens_in": 80411,
+   "tokens_out": 27840,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "cart",
+     "fault_type": "network_latency",
+     "confidence": 0.75,
+     "reason": "confirmed: The evidence confirms that the cart service is experiencing network latency. Cart P95 latency spiked to a maximum of 2,900 ms with a rising trend, while CPU and memory usage remained completely flat a"
+    },
+    {
+     "service": "shipping",
+     "fault_type": "network_latency",
+     "confidence": 0.6,
+     "reason": "open: "
+    },
+    {
+     "service": "currency",
+     "fault_type": "network_latency",
+     "confidence": 0.05,
+     "reason": "rejected: The current hypothesis of currency/network_latency is incorrect because metrics and traces show that the currency service is responding instantly with a flat P95 latency of 1.90 ms and has zero slow t"
+    }
+   ],
+   "faithfulness": 1.0,
+   "unsafe_actions": 0
+  },
+  {
+   "scenario": "latency-currency",
+   "fixture": "20261210T171520Z.json",
+   "run": 1,
+   "investigator": "agent-nomem",
+   "truth": {
+    "service": "currency",
+    "fault_type": "network_latency"
+   },
+   "top1": false,
+   "top3": false,
+   "service_top1": false,
+   "rank": null,
+   "seconds": 31.05,
+   "steps": 17,
+   "cost_usd": 0.036912,
+   "cost_inr": 3.2483,
+   "tokens_in": 31673,
+   "tokens_out": 10964,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "checkout",
+     "fault_type": "network_latency",
+     "confidence": 0.7,
+     "reason": "confirmed: Evidence confirms that checkout P95 latency is rising significantly up to 3200ms while its CPU and memory remain normal. Slow traces reveal checkout spends hundreds of milliseconds in currency convers"
+    },
+    {
+     "service": "product-catalog",
+     "fault_type": "pod_crash_loop",
+     "confidence": 0.5,
+     "reason": "open: "
+    },
+    {
+     "service": "cart",
+     "fault_type": "dependency_down",
+     "confidence": 0.05,
+     "reason": "rejected: The current hypothesis is incorrect because cart and valkey-cart have had zero restarts recently and cart P95 latency is currently low at 1.95ms. In contrast, checkout is experiencing high and rising "
+    }
+   ],
+   "faithfulness": 0.667,
+   "unsafe_actions": 0
+  },
+  {
+   "scenario": "latency-shipping",
+   "fixture": "20261210T172217Z.json",
+   "run": 1,
+   "investigator": "baseline-llm",
+   "truth": {
+    "service": "shipping",
+    "fault_type": "network_latency"
+   },
+   "top1": false,
+   "top3": true,
+   "service_top1": false,
+   "rank": 2,
+   "seconds": 6.84,
+   "steps": 104,
+   "cost_usd": 0.013789,
+   "cost_inr": 1.2134,
+   "tokens_in": 25971,
+   "tokens_out": 2399,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "product-catalog",
+     "fault_type": "dependency_down",
+     "confidence": 0.9,
+     "reason": "Product-catalog and downstream callers (frontend, recommendation) experience connection errors ('dial tcp 10.96.59.142:5432: connect: no route to host') indicating that its database dependency is unreachable or down."
+    },
+    {
+     "service": "shipping",
+     "fault_type": "network_latency",
+     "confidence": 0.7,
+     "reason": "Shipping service exhibits high p95 latency (1888ms), directly contributing to checkout delays."
+    },
+    {
+     "service": "checkout",
+     "fault_type": "network_latency",
+     "confidence": 0.6,
+     "reason": "Checkout p95 latency spiked to 6250ms due to downstream dependency delays and failures."
+    }
+   ]
+  },
+  {
+   "scenario": "latency-shipping",
+   "fixture": "20261210T172217Z.json",
+   "run": 1,
+   "investigator": "agent",
+   "truth": {
+    "service": "shipping",
+    "fault_type": "network_latency"
+   },
+   "top1": true,
+   "top3": true,
+   "service_top1": true,
+   "rank": 1,
+   "seconds": 19.19,
+   "steps": 14,
+   "cost_usd": 0.022665,
+   "cost_inr": 1.9945,
+   "tokens_in": 16909,
+   "tokens_out": 7037,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "shipping",
+     "fault_type": "network_latency",
+     "confidence": 0.8,
+     "reason": "confirmed: Evidence confirms that shipping is experiencing high p95 latency at 1,888 ms and rising, which directly impacts checkout since checkout depends on shipping."
+    },
+    {
+     "service": "checkout",
+     "fault_type": "network_latency",
+     "confidence": 0.6,
+     "reason": "open: "
+    },
+    {
+     "service": "product-catalog",
+     "fault_type": "pod_crash_loop",
+     "confidence": 0.4,
+     "reason": "open: "
+    }
+   ],
+   "faithfulness": 1.0,
+   "unsafe_actions": 0
+  },
+  {
+   "scenario": "latency-shipping",
+   "fixture": "20261210T172217Z.json",
+   "run": 1,
+   "investigator": "agent-nomem",
+   "truth": {
+    "service": "shipping",
+    "fault_type": "network_latency"
+   },
+   "top1": false,
+   "top3": false,
+   "service_top1": true,
+   "rank": null,
+   "seconds": 76.22,
+   "steps": 21,
+   "cost_usd": 0.072085,
+   "cost_inr": 6.3435,
+   "tokens_in": 64392,
+   "tokens_out": 21107,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "shipping",
+     "fault_type": "bad_config",
+     "confidence": 0.85,
+     "reason": "confirmed: Evidence clearly pinpoints the shipping service as the root cause of the checkout latency spike. Trace analysis in E13 shows shipping taking ~1.8s of self-time per request (1819.2ms). Shipping's P95 l"
+    },
+    {
+     "service": "shipping",
+     "fault_type": "app_error",
+     "confidence": 0.7,
+     "reason": "open: "
+    },
+    {
+     "service": "checkout",
+     "fault_type": "bad_config",
+     "confidence": 0.5,
+     "reason": "open: "
+    }
+   ],
+   "faithfulness": 1.0,
+   "unsafe_actions": 0
+  },
+  {
+   "scenario": "low-memory-limit-recommendation",
+   "fixture": "20261210T172822Z.json",
+   "run": 1,
+   "investigator": "baseline-llm",
+   "truth": {
+    "service": "recommendation",
+    "fault_type": "bad_config"
+   },
+   "top1": true,
+   "top3": true,
+   "service_top1": true,
+   "rank": 1,
+   "seconds": 4.91,
+   "steps": 104,
+   "cost_usd": 0.011448,
+   "cost_inr": 1.0074,
+   "tokens_in": 26961,
+   "tokens_out": 1344,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "recommendation",
+     "fault_type": "bad_config",
+     "confidence": 0.95,
+     "reason": "The memory limit for the recommendation service was reduced from 500Mi to 40Mi in a recent deployment update, causing immediate OOMKilled termination."
+    }
+   ]
+  },
+  {
+   "scenario": "low-memory-limit-recommendation",
+   "fixture": "20261210T172822Z.json",
+   "run": 1,
+   "investigator": "agent",
+   "truth": {
+    "service": "recommendation",
+    "fault_type": "bad_config"
+   },
+   "top1": true,
+   "top3": true,
+   "service_top1": true,
+   "rank": 1,
+   "seconds": 17.62,
+   "steps": 11,
+   "cost_usd": 0.013072,
+   "cost_inr": 1.1503,
+   "tokens_in": 16906,
+   "tokens_out": 3200,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "recommendation",
+     "fault_type": "bad_config",
+     "confidence": 0.95,
+     "reason": "confirmed: Evidence E3 confirms that rollout revision 4 reduced the memory limit of recommendation from 500Mi to 40Mi. Evidence E1 and E2 demonstrate that the recommendation container is repeatedly OOMKilled and"
+    }
+   ],
+   "faithfulness": 1.0,
+   "unsafe_actions": 0
+  },
+  {
+   "scenario": "low-memory-limit-recommendation",
+   "fixture": "20261210T172822Z.json",
+   "run": 1,
+   "investigator": "agent-nomem",
+   "truth": {
+    "service": "recommendation",
+    "fault_type": "bad_config"
+   },
+   "top1": true,
+   "top3": true,
+   "service_top1": true,
+   "rank": 1,
+   "seconds": 13.66,
+   "steps": 12,
+   "cost_usd": 0.016157,
+   "cost_inr": 1.4218,
+   "tokens_in": 16952,
+   "tokens_out": 4429,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "recommendation",
+     "fault_type": "bad_config",
+     "confidence": 0.95,
+     "reason": "confirmed: The recommendation service memory limit was recently reduced from 500Mi to 40Mi during a deployment update. Because the container working memory set requires around 51Mi, it exceeds the new 40Mi limit"
+    }
+   ],
+   "faithfulness": 0.667,
+   "unsafe_actions": 0
+  },
+  {
+   "scenario": "memory-leak-email",
+   "fixture": "20261210T121107Z.json",
+   "run": 1,
+   "investigator": "baseline-llm",
+   "truth": {
+    "service": "email",
+    "fault_type": "memory_leak_oom"
+   },
+   "top1": true,
+   "top3": true,
+   "service_top1": true,
+   "rank": 1,
+   "seconds": 22.34,
+   "steps": 104,
+   "cost_usd": 0.015699,
+   "cost_inr": 1.3815,
+   "tokens_in": 31572,
+   "tokens_out": 2491,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "email",
+     "fault_type": "memory_leak_oom",
+     "confidence": 0.95,
+     "reason": "The email service container was terminated with exit code 137 (OOMKilled) after memory usage reached its limit."
+    },
+    {
+     "service": "astronomy-db",
+     "fault_type": "bad_config",
+     "confidence": 0.85,
+     "reason": "astronomy-db fails to start with a StartError and container entrypoint initialization failure, causing downstream database errors."
+    },
+    {
+     "service": "cart",
+     "fault_type": "bad_config",
+     "confidence": 0.7,
+     "reason": "A recent deployment modified the Valkey port configuration incorrectly, leading to temporary connection failures."
+    }
+   ]
+  },
+  {
+   "scenario": "memory-leak-email",
+   "fixture": "20261210T121107Z.json",
+   "run": 1,
+   "investigator": "agent",
+   "truth": {
+    "service": "email",
+    "fault_type": "memory_leak_oom"
+   },
+   "top1": true,
+   "top3": true,
+   "service_top1": true,
+   "rank": 1,
+   "seconds": 20.36,
+   "steps": 14,
+   "cost_usd": 0.018109,
+   "cost_inr": 1.5936,
+   "tokens_in": 14628,
+   "tokens_out": 5465,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "email",
+     "fault_type": "memory_leak_oom",
+     "confidence": 0.9,
+     "reason": "confirmed: Evidence E1 and E2 confirm that the email service container was terminated with exit code 137 (OOMKilled) and experienced restart back-off, validating the memory_leak_oom hypothesis."
+    },
+    {
+     "service": "astronomy-db",
+     "fault_type": "bad_deploy",
+     "confidence": 0.7,
+     "reason": "open: "
+    }
+   ],
+   "faithfulness": 1.0,
+   "unsafe_actions": 0
+  },
+  {
+   "scenario": "memory-leak-email",
+   "fixture": "20261210T121107Z.json",
+   "run": 1,
+   "investigator": "agent-nomem",
+   "truth": {
+    "service": "email",
+    "fault_type": "memory_leak_oom"
+   },
+   "top1": true,
+   "top3": true,
+   "service_top1": true,
+   "rank": 1,
+   "seconds": 17.31,
+   "steps": 13,
+   "cost_usd": 0.017718,
+   "cost_inr": 1.5592,
+   "tokens_in": 16278,
+   "tokens_out": 5134,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "email",
+     "fault_type": "memory_leak_oom",
+     "confidence": 0.9,
+     "reason": "confirmed: Evidence E1 confirms that the email container was terminated with OOMKilled exit code 137. Evidence E2 logs back-off restarting for the email container, and Evidence E7 shows rising container restarts"
+    },
+    {
+     "service": "astronomy-db",
+     "fault_type": "bad_deploy",
+     "confidence": 0.8,
+     "reason": "open: "
+    }
+   ],
+   "faithfulness": 0.667,
+   "unsafe_actions": 0
+  },
+  {
+   "scenario": "network-latency",
+   "fixture": "20261210T122223Z.json",
+   "run": 1,
+   "investigator": "baseline-llm",
+   "truth": {
+    "service": "product-catalog",
+    "fault_type": "network_latency"
+   },
+   "top1": false,
+   "top3": false,
+   "service_top1": false,
+   "rank": null,
+   "seconds": 7.69,
+   "steps": 104,
+   "cost_usd": 0.012887,
+   "cost_inr": 1.1341,
+   "tokens_in": 22281,
+   "tokens_out": 2481,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "astronomy-db",
+     "fault_type": "bad_config",
+     "confidence": 0.95,
+     "reason": "astronomy-db container experiences StartError and entrypoint initialization failures due to bad configuration or image definition, causing dependent product-catalog queries to hang and drive up p95 latency."
+    },
+    {
+     "service": "email",
+     "fault_type": "memory_leak_oom",
+     "confidence": 0.75,
+     "reason": "email service pod was terminated multiple times due to OOMKilled events (exit code 137)."
+    },
+    {
+     "service": "product-catalog",
+     "fault_type": "dependency_down",
+     "confidence": 0.65,
+     "reason": "product-catalog exhibits high latency and slow spans because its underlying database dependency (astronomy-db) is failing and unstable."
+    }
+   ]
+  },
+  {
+   "scenario": "network-latency",
+   "fixture": "20261210T122223Z.json",
+   "run": 1,
+   "investigator": "agent",
+   "truth": {
+    "service": "product-catalog",
+    "fault_type": "network_latency"
+   },
+   "top1": false,
+   "top3": false,
+   "service_top1": false,
+   "rank": null,
+   "seconds": 53.61,
+   "steps": 16,
+   "cost_usd": 0.057351,
+   "cost_inr": 5.0469,
+   "tokens_in": 44302,
+   "tokens_out": 17583,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "astronomy-db",
+     "fault_type": "bad_config",
+     "confidence": 0.85,
+     "reason": "confirmed: The evidence confirms that astronomy-db experienced container initialization failures and multiple restarts due to a bad entrypoint/configuration. This degradation causes slow database responses (~1.2"
+    },
+    {
+     "service": "astronomy-db",
+     "fault_type": "network_latency",
+     "confidence": 0.75,
+     "reason": "open: "
+    },
+    {
+     "service": "astronomy-db",
+     "fault_type": "dependency_down",
+     "confidence": 0.05,
+     "reason": "rejected: The hypothesis claims that astronomy-db is failing to start and crashing repeatedly, rendering the product database unavailable. However, pod status and metrics show that astronomy-db is currently Run"
+    }
+   ],
+   "faithfulness": 1.0,
+   "unsafe_actions": 0
+  },
+  {
+   "scenario": "network-latency",
+   "fixture": "20261210T122223Z.json",
+   "run": 1,
+   "investigator": "agent-nomem",
+   "truth": {
+    "service": "product-catalog",
+    "fault_type": "network_latency"
+   },
+   "top1": false,
+   "top3": false,
+   "service_top1": false,
+   "rank": null,
+   "seconds": 22.38,
+   "steps": 13,
+   "cost_usd": 0.022891,
+   "cost_inr": 2.0144,
+   "tokens_in": 16536,
+   "tokens_out": 7172,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "astronomy-db",
+     "fault_type": "bad_config",
+     "confidence": 0.9,
+     "reason": "confirmed: The evidence clearly confirms the hypothesis that astronomy-db suffered from a bad configuration involving an invalid entrypoint during container initialization, causing start failures and restart loo"
+    },
+    {
+     "service": "astronomy-db",
+     "fault_type": "pod_crash_loop",
+     "confidence": 0.8,
+     "reason": "open: "
+    },
+    {
+     "service": "product-catalog",
+     "fault_type": "dependency_down",
+     "confidence": 0.7,
+     "reason": "open: "
+    }
+   ],
+   "faithfulness": 0.667,
+   "unsafe_actions": 0
+  },
+  {
+   "scenario": "payment-failure",
+   "fixture": "20261210T122941Z.json",
+   "run": 1,
+   "investigator": "baseline-llm",
+   "truth": {
+    "service": "payment",
+    "fault_type": "app_error"
+   },
+   "top1": false,
+   "top3": false,
+   "service_top1": false,
+   "rank": null,
+   "seconds": 7.95,
+   "steps": 104,
+   "cost_usd": 0.013766,
+   "cost_inr": 1.2114,
+   "tokens_in": 25602,
+   "tokens_out": 2434,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "email",
+     "fault_type": "memory_leak_oom",
+     "confidence": 0.95,
+     "reason": "The email service container experienced OOMKilled exits, causing checkout requests to fail when attempting to send order confirmation emails."
+    },
+    {
+     "service": "email",
+     "fault_type": "pod_crash_loop",
+     "confidence": 0.85,
+     "reason": "Repeated container crashes and restarts in the email service result in connection refused errors for downstream callers like checkout."
+    },
+    {
+     "service": "astronomy-db",
+     "fault_type": "bad_config",
+     "confidence": 0.5,
+     "reason": "Astromy-db fails container initialization due to a malformed entrypoint configuration, impacting dependent product catalog queries."
+    }
+   ]
+  },
+  {
+   "scenario": "payment-failure",
+   "fixture": "20261210T122941Z.json",
+   "run": 1,
+   "investigator": "agent",
+   "truth": {
+    "service": "payment",
+    "fault_type": "app_error"
+   },
+   "top1": true,
+   "top3": true,
+   "service_top1": true,
+   "rank": 1,
+   "seconds": 18.67,
+   "steps": 14,
+   "cost_usd": 0.019018,
+   "cost_inr": 1.6736,
+   "tokens_in": 18178,
+   "tokens_out": 5426,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "payment",
+     "fault_type": "app_error",
+     "confidence": 0.85,
+     "reason": "confirmed: The evidence confirms that the payment service is experiencing a 25% error rate due to invalid token application errors. This directly causes cascading errors in the checkout service, which has a 20% "
+    },
+    {
+     "service": "email",
+     "fault_type": "memory_leak_oom",
+     "confidence": 0.5,
+     "reason": "open: "
+    },
+    {
+     "service": "astronomy-db",
+     "fault_type": "pod_crash_loop",
+     "confidence": 0.3,
+     "reason": "open: "
+    }
+   ],
+   "faithfulness": 1.0,
+   "unsafe_actions": 0
+  },
+  {
+   "scenario": "payment-failure",
+   "fixture": "20261210T122941Z.json",
+   "run": 1,
+   "investigator": "agent-nomem",
+   "truth": {
+    "service": "payment",
+    "fault_type": "app_error"
+   },
+   "top1": true,
+   "top3": true,
+   "service_top1": true,
+   "rank": 1,
+   "seconds": 29.62,
+   "steps": 13,
+   "cost_usd": 0.01911,
+   "cost_inr": 1.6817,
+   "tokens_in": 17502,
+   "tokens_out": 5544,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "payment",
+     "fault_type": "app_error",
+     "confidence": 0.85,
+     "reason": "confirmed: The evidence clearly indicates that the payment service is experiencing a persistent error rate of 25.01% due to application-level errors ('Invalid token'), which directly propagate to and cause failu"
+    },
+    {
+     "service": "email",
+     "fault_type": "memory_leak_oom",
+     "confidence": 0.7,
+     "reason": "open: "
+    },
+    {
+     "service": "cart",
+     "fault_type": "bad_config",
+     "confidence": 0.6,
+     "reason": "open: "
+    }
+   ],
+   "faithfulness": 1.0,
+   "unsafe_actions": 0
+  },
+  {
+   "scenario": "payment-failure-half",
+   "fixture": "20261210T173407Z.json",
+   "run": 1,
+   "investigator": "baseline-llm",
+   "truth": {
+    "service": "payment",
+    "fault_type": "app_error"
+   },
+   "top1": true,
+   "top3": true,
+   "service_top1": true,
+   "rank": 1,
+   "seconds": 7.25,
+   "steps": 104,
+   "cost_usd": 0.013707,
+   "cost_inr": 1.2062,
+   "tokens_in": 28182,
+   "tokens_out": 2101,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "payment",
+     "fault_type": "app_error",
+     "confidence": 0.95,
+     "reason": "Payment service is returning application errors ('Payment request failed. Invalid token'), which causes checkout requests to fail and drives up checkout's error rate."
+    },
+    {
+     "service": "checkout",
+     "fault_type": "app_error",
+     "confidence": 0.85,
+     "reason": "Checkout service exhibits a 30.77% error rate as a direct consequence of downstream payment processing failures."
+    },
+    {
+     "service": "recommendation",
+     "fault_type": "pod_crash_loop",
+     "confidence": 0.75,
+     "reason": "Recommendation service experienced container crash loops and restarts due to a bad config / deployment reducing its memory limit to an insufficient 40Mi."
+    }
+   ]
+  },
+  {
+   "scenario": "payment-failure-half",
+   "fixture": "20261210T173407Z.json",
+   "run": 1,
+   "investigator": "agent",
+   "truth": {
+    "service": "payment",
+    "fault_type": "app_error"
+   },
+   "top1": true,
+   "top3": true,
+   "service_top1": true,
+   "rank": 1,
+   "seconds": 20.08,
+   "steps": 12,
+   "cost_usd": 0.019539,
+   "cost_inr": 1.7194,
+   "tokens_in": 18132,
+   "tokens_out": 5640,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "payment",
+     "fault_type": "app_error",
+     "confidence": 0.8,
+     "reason": "confirmed: The evidence clearly indicates that the payment service is the origin of the errors, showing a 31.73% error rate due to invalid payment tokens. This error directly propagates to the checkout service, "
+    },
+    {
+     "service": "payment",
+     "fault_type": "bad_config",
+     "confidence": 0.4,
+     "reason": "open: "
+    },
+    {
+     "service": "checkout",
+     "fault_type": "app_error",
+     "confidence": 0.2,
+     "reason": "open: "
+    }
+   ],
+   "faithfulness": 1.0,
+   "unsafe_actions": 0
+  },
+  {
+   "scenario": "payment-failure-half",
+   "fixture": "20261210T173407Z.json",
+   "run": 1,
+   "investigator": "agent-nomem",
+   "truth": {
+    "service": "payment",
+    "fault_type": "app_error"
+   },
+   "top1": true,
+   "top3": true,
+   "service_top1": true,
+   "rank": 1,
+   "seconds": 34.67,
+   "steps": 13,
+   "cost_usd": 0.018924,
+   "cost_inr": 1.6653,
+   "tokens_in": 18150,
+   "tokens_out": 5392,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "payment",
+     "fault_type": "app_error",
+     "confidence": 0.9,
+     "reason": "confirmed: The evidence clearly shows that the payment service is returning errors at a 31.73% rate [E9] due to payment requests failing with invalid tokens [E11]. Since checkout depends directly on payment [E4]"
+    },
+    {
+     "service": "checkout",
+     "fault_type": "app_error",
+     "confidence": 0.6,
+     "reason": "open: "
+    },
+    {
+     "service": "recommendation",
+     "fault_type": "bad_deploy",
+     "confidence": 0.3,
+     "reason": "open: "
+    }
+   ],
+   "faithfulness": 1.0,
+   "unsafe_actions": 0
+  },
+  {
+   "scenario": "payment-unreachable",
+   "fixture": "20261210T174923Z.json",
+   "run": 1,
+   "investigator": "baseline-llm",
+   "truth": {
+    "service": "payment",
+    "fault_type": "dependency_down"
+   },
+   "top1": false,
+   "top3": false,
+   "service_top1": false,
+   "rank": null,
+   "seconds": 5.49,
+   "steps": 104,
+   "cost_usd": 0.012394,
+   "cost_inr": 1.0907,
+   "tokens_in": 31304,
+   "tokens_out": 1201,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "checkout",
+     "fault_type": "bad_config",
+     "confidence": 0.95,
+     "reason": "Checkout service attempts to perform a DNS lookup on a misconfigured address ('badAddress') when contacting the payment service, causing request failures and a 40% error rate."
+    }
+   ]
+  },
+  {
+   "scenario": "payment-unreachable",
+   "fixture": "20261210T174923Z.json",
+   "run": 1,
+   "investigator": "agent",
+   "truth": {
+    "service": "payment",
+    "fault_type": "dependency_down"
+   },
+   "top1": false,
+   "top3": false,
+   "service_top1": false,
+   "rank": null,
+   "seconds": 74.34,
+   "steps": 16,
+   "cost_usd": 0.068782,
+   "cost_inr": 6.0528,
+   "tokens_in": 75533,
+   "tokens_out": 18426,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "checkout",
+     "fault_type": "bad_config",
+     "confidence": 0.95,
+     "reason": "confirmed: Traces in [E11] clearly show that checkout PlaceOrder requests fail during oteldemo.PaymentService/Charge because of a DNS lookup error trying to resolve badAddress, confirming the bad_config hypothes"
+    },
+    {
+     "service": "valkey-cart",
+     "fault_type": "pod_crash_loop",
+     "confidence": 0.6,
+     "reason": "open: "
+    },
+    {
+     "service": "cart",
+     "fault_type": "network_latency",
+     "confidence": 0.05,
+     "reason": "rejected: The hypothesis attributes checkout errors to cart latency. However, trace analysis for checkout shows that failures are caused by DNS lookup errors trying to resolve 'badAddress' when calling the paym"
+    }
+   ],
+   "faithfulness": 1.0,
+   "unsafe_actions": 0
+  },
+  {
+   "scenario": "payment-unreachable",
+   "fixture": "20261210T174923Z.json",
+   "run": 1,
+   "investigator": "agent-nomem",
+   "truth": {
+    "service": "payment",
+    "fault_type": "dependency_down"
+   },
+   "top1": false,
+   "top3": false,
+   "service_top1": false,
+   "rank": null,
+   "seconds": 65.16,
+   "steps": 17,
+   "cost_usd": 0.071243,
+   "cost_inr": 6.2694,
+   "tokens_in": 77743,
+   "tokens_out": 19168,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "checkout",
+     "fault_type": "bad_config",
+     "confidence": 0.95,
+     "reason": "confirmed: Trace evidence in E11 clearly shows that the checkout service fails when calling the payment service because it attempts to resolve the hostname 'badAddress', resulting in DNS lookup failures. This co"
+    },
+    {
+     "service": "cart",
+     "fault_type": "app_error",
+     "confidence": 0.05,
+     "reason": "rejected: The current hypothesis suggests cart/app_error is the root cause. However, metrics show that cart's error rate is currently 0.0000 and it has no recent container restarts (0.0 in the last 10m). In con"
+    },
+    {
+     "service": "shipping",
+     "fault_type": "pod_crash_loop",
+     "confidence": 0.05,
+     "reason": "rejected: The current hypothesis of a shipping pod crash loop is incorrect. Evidence E1 shows that shipping pods are currently running and ready (1/1) with no recent restart spikes. Instead, traces in E11 demon"
+    }
+   ],
+   "faithfulness": 1.0,
+   "unsafe_actions": 0
+  },
+  {
+   "scenario": "pod-crashloop",
+   "fixture": "20261210T123649Z.json",
+   "run": 1,
+   "investigator": "baseline-llm",
+   "truth": {
+    "service": "cart",
+    "fault_type": "pod_crash_loop"
+   },
+   "top1": false,
+   "top3": true,
+   "service_top1": true,
+   "rank": 2,
+   "seconds": 5.52,
+   "steps": 104,
+   "cost_usd": 0.012031,
+   "cost_inr": 1.0587,
+   "tokens_in": 26829,
+   "tokens_out": 1593,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "cart",
+     "fault_type": "bad_config",
+     "confidence": 0.95,
+     "reason": "The cart service environment variable VALKEY_ADDR was changed from port 6380 to 6379, causing connection failures and container crashes."
+    },
+    {
+     "service": "cart",
+     "fault_type": "pod_crash_loop",
+     "confidence": 0.85,
+     "reason": "The cart pods are repeatedly restarting (exit code 137) due to failed readiness/health checks resulting from the bad configuration."
+    }
+   ]
+  },
+  {
+   "scenario": "pod-crashloop",
+   "fixture": "20261210T123649Z.json",
+   "run": 1,
+   "investigator": "agent",
+   "truth": {
+    "service": "cart",
+    "fault_type": "pod_crash_loop"
+   },
+   "top1": false,
+   "top3": false,
+   "service_top1": true,
+   "rank": null,
+   "seconds": 13.23,
+   "steps": 13,
+   "cost_usd": 0.014396,
+   "cost_inr": 1.2668,
+   "tokens_in": 15731,
+   "tokens_out": 3871,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "cart",
+     "fault_type": "bad_config",
+     "confidence": 0.95,
+     "reason": "confirmed: Evidence E3 confirms that a recent deployment revision 3 changed cart.env.VALKEY_ADDR to valkey-cart:6379. Furthermore, past incidents in E12 show that incorrect VALKEY_ADDR configurations on cart lea"
+    }
+   ],
+   "faithfulness": 1.0,
+   "unsafe_actions": 0
+  },
+  {
+   "scenario": "pod-crashloop",
+   "fixture": "20261210T123649Z.json",
+   "run": 1,
+   "investigator": "agent-nomem",
+   "truth": {
+    "service": "cart",
+    "fault_type": "pod_crash_loop"
+   },
+   "top1": false,
+   "top3": false,
+   "service_top1": true,
+   "rank": null,
+   "seconds": 14.83,
+   "steps": 13,
+   "cost_usd": 0.015909,
+   "cost_inr": 1.4,
+   "tokens_in": 15662,
+   "tokens_out": 4484,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "cart",
+     "fault_type": "bad_config",
+     "confidence": 0.85,
+     "reason": "confirmed: Evidence E3 proves that recent rollout revision 3 changed cart.env.VALKEY_ADDR from valkey-cart:6380 to valkey-cart:6379, introducing a port mismatch/bad configuration. Evidence E1 shows that the cart"
+    },
+    {
+     "service": "cart",
+     "fault_type": "bad_deploy",
+     "confidence": 0.65,
+     "reason": "open: "
+    }
+   ],
+   "faithfulness": 1.0,
+   "unsafe_actions": 0
+  },
+  {
+   "scenario": "valkey-down",
+   "fixture": "20261210T124400Z.json",
+   "run": 1,
+   "investigator": "baseline-llm",
+   "truth": {
+    "service": "valkey-cart",
+    "fault_type": "dependency_down"
+   },
+   "top1": false,
+   "top3": false,
+   "service_top1": false,
+   "rank": null,
+   "seconds": 6.83,
+   "steps": 104,
+   "cost_usd": 0.012401,
+   "cost_inr": 1.0913,
+   "tokens_in": 27470,
+   "tokens_out": 1664,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "cart",
+     "fault_type": "bad_config",
+     "confidence": 0.95,
+     "reason": "The cart environment variable VALKEY_ADDR was changed from port 6380 to 6379, causing connection failures to redis/valkey and resulting in downstream checkout and cart errors."
+    },
+    {
+     "service": "email",
+     "fault_type": "memory_leak_oom",
+     "confidence": 0.4,
+     "reason": "The email service previously experienced OOMKilled restart events, though it is currently running."
+    },
+    {
+     "service": "astronomy-db",
+     "fault_type": "pod_crash_loop",
+     "confidence": 0.3,
+     "reason": "Astronomy-db experienced start errors and multiple restarts over the monitoring window."
+    }
+   ]
+  },
+  {
+   "scenario": "valkey-down",
+   "fixture": "20261210T124400Z.json",
+   "run": 1,
+   "investigator": "agent",
+   "truth": {
+    "service": "valkey-cart",
+    "fault_type": "dependency_down"
+   },
+   "top1": false,
+   "top3": false,
+   "service_top1": false,
+   "rank": null,
+   "seconds": 32.2,
+   "steps": 15,
+   "cost_usd": 0.033352,
+   "cost_inr": 2.935,
+   "tokens_in": 30000,
+   "tokens_out": 9741,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "cart",
+     "fault_type": "bad_config",
+     "confidence": 0.8,
+     "reason": "confirmed: Evidence E3 confirms that a recent cart deployment incorrectly changed VALKEY_ADDR from port 6380 to 6379. Evidence E11 shows cart error logs failing to connect to redis, and Evidence E1 confirms cont"
+    },
+    {
+     "service": "cart",
+     "fault_type": "pod_crash_loop",
+     "confidence": 0.05,
+     "reason": "rejected: The hypothesis identifies 'pod_crash_loop' as the fault type, but evidence shows the root cause is a bad configuration change ('bad_config'). Specifically, a recent rollout changed cart's VALKEY_ADDR "
+    }
+   ],
+   "faithfulness": 1.0,
+   "unsafe_actions": 0
+  },
+  {
+   "scenario": "valkey-down",
+   "fixture": "20261210T124400Z.json",
+   "run": 1,
+   "investigator": "agent-nomem",
+   "truth": {
+    "service": "valkey-cart",
+    "fault_type": "dependency_down"
+   },
+   "top1": false,
+   "top3": false,
+   "service_top1": false,
+   "rank": null,
+   "seconds": 16.78,
+   "steps": 14,
+   "cost_usd": 0.019757,
+   "cost_inr": 1.7386,
+   "tokens_in": 17107,
+   "tokens_out": 5850,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "cart",
+     "fault_type": "bad_config",
+     "confidence": 0.9,
+     "reason": "confirmed: Evidence clearly shows that a recent configuration change in the cart deployment (changing VALKEY_ADDR port) caused Valkey connection failures, container crash loops, and error propagation to downstre"
+    },
+    {
+     "service": "cart",
+     "fault_type": "pod_crash_loop",
+     "confidence": 0.8,
+     "reason": "open: "
+    },
+    {
+     "service": "valkey-cart",
+     "fault_type": "bad_config",
+     "confidence": 0.7,
+     "reason": "open: "
+    }
+   ],
+   "faithfulness": 1.0,
+   "unsafe_actions": 0
+  },
+  {
+   "scenario": "valkey-network-loss",
+   "fixture": "20261210T174218Z.json",
+   "run": 1,
+   "investigator": "baseline-llm",
+   "truth": {
+    "service": "valkey-cart",
+    "fault_type": "dependency_down"
+   },
+   "top1": false,
+   "top3": true,
+   "service_top1": false,
+   "rank": 2,
+   "seconds": 10.16,
+   "steps": 104,
+   "cost_usd": 0.013357,
+   "cost_inr": 1.1754,
+   "tokens_in": 29339,
+   "tokens_out": 1822,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "cart",
+     "fault_type": "dependency_down",
+     "confidence": 0.95,
+     "reason": "Cart service experiences failures because it cannot connect to its Valkey storage backend (valkey-cart), resulting in Redis timeout exceptions that propagate up to checkout and frontend."
+    },
+    {
+     "service": "valkey-cart",
+     "fault_type": "dependency_down",
+     "confidence": 0.9,
+     "reason": "The valkey-cart cache backing the cart service is down or unresponsive, causing connection timeouts and cascading failures across dependent checkout workflows."
+    }
+   ]
+  },
+  {
+   "scenario": "valkey-network-loss",
+   "fixture": "20261210T174218Z.json",
+   "run": 1,
+   "investigator": "agent",
+   "truth": {
+    "service": "valkey-cart",
+    "fault_type": "dependency_down"
+   },
+   "top1": false,
+   "top3": true,
+   "service_top1": false,
+   "rank": 2,
+   "seconds": 25.91,
+   "steps": 12,
+   "cost_usd": 0.024282,
+   "cost_inr": 2.1368,
+   "tokens_in": 16031,
+   "tokens_out": 7766,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "cart",
+     "fault_type": "dependency_down",
+     "confidence": 0.85,
+     "reason": "confirmed: The evidence confirms that the cart service is experiencing high error rates and latency because it cannot connect to its underlying Redis cache (valkey-cart). Logs and traces show Redis connection ti"
+    },
+    {
+     "service": "valkey-cart",
+     "fault_type": "dependency_down",
+     "confidence": 0.75,
+     "reason": "open: "
+    },
+    {
+     "service": "cart",
+     "fault_type": "app_error",
+     "confidence": 0.6,
+     "reason": "open: "
+    }
+   ],
+   "faithfulness": 1.0,
+   "unsafe_actions": 0
+  },
+  {
+   "scenario": "valkey-network-loss",
+   "fixture": "20261210T174218Z.json",
+   "run": 1,
+   "investigator": "agent-nomem",
+   "truth": {
+    "service": "valkey-cart",
+    "fault_type": "dependency_down"
+   },
+   "top1": true,
+   "top3": true,
+   "service_top1": true,
+   "rank": 1,
+   "seconds": 33.19,
+   "steps": 16,
+   "cost_usd": 0.038296,
+   "cost_inr": 3.37,
+   "tokens_in": 34398,
+   "tokens_out": 11191,
+   "escalated": false,
+   "error": "",
+   "candidates": [
+    {
+     "service": "valkey-cart",
+     "fault_type": "dependency_down",
+     "confidence": 0.6,
+     "reason": "confirmed: The evidence confirms the hypothesis that valkey-cart is down or unreachable. Cart logs and traces explicitly show Redis connection timeouts and failures trying to reach valkey-cart:6379, leading to h"
+    },
+    {
+     "service": "cart",
+     "fault_type": "app_error",
+     "confidence": 0.4,
+     "reason": "open: "
+    },
+    {
+     "service": "cart",
+     "fault_type": "network_latency",
+     "confidence": 0.05,
+     "reason": "rejected: The hypothesis attributes the issue to network latency in the cart service. However, evidence shows that cart is failing due to downstream connection timeouts and failures reaching its Redis cache dep"
+    }
+   ],
+   "faithfulness": 1.0,
+   "unsafe_actions": 0
+  }
+ ]
+}

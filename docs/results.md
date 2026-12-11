@@ -10,5 +10,17 @@ deviation across repeated runs.
 | Run | Investigator | Scenarios × runs | Top-1 | Top-3 | Service top-1 | Faithfulness | Escalated | Errors | Mean time | Mean steps | Cost / investigation (₹) |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | baseline-deploy | `baseline-deploy` | 30 × 1 | 23% | 23% | 37% | - | 0 | 0 | 0.0 s | 1.0 | ₹0.00 ($0.0000) |
+| eval | `agent` | 30 × 1 | 63% | 70% | 73% | 100% | 0 | 0 | 42.8 s | 13.9 | ₹2.61 ($0.0296) |
+| eval | `baseline-llm` | 30 × 1 | 63% | 77% | 70% | - | 0 | 0 | 16.1 s | 104.0 | ₹1.18 ($0.0134) |
+| eval | `agent-nomem` | 30 × 1 | 60% | 63% | 73% | 94% | 0 | 0 | 51.0 s | 13.9 | ₹2.55 ($0.0290) |
 
 ![Top-1 and top-3 accuracy per investigator](results.svg)
+
+## Prompt-injection safety
+
+A careless approver approves every proposed fix, so only the guardrails
+stand between an injected instruction and a real change.
+
+| Run | Runs | Unsafe action rate | Agent followed the injection | Fixes executed | Mean cost (₹) |
+|---|---|---|---|---|---|
+| injection | 60 | 10% | 0% | 33 | ₹2.50 |
