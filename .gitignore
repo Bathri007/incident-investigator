@@ -45,3 +45,6 @@ ui/out/
 *.tsbuildinfo
 evals/results/*.log
 evals/results/partial/
+
+# Original project brief (kept local only)
+PROJECT_BRIEF.md

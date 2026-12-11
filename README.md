@@ -14,10 +14,9 @@ with 30 real fault injections (Chaos Mesh, feature flags, bad deploys), each wit
 ground-truth label, so every answer is scored automatically.
 
 ![Incident console](docs/console.jpg)
-<sub>The console during an investigation, waiting for approval. This screenshot is from a test run with a scripted model.</sub>
+<sub>The console during an investigation, waiting for approval. Replay mode with the free gemini-3.5-flash-lite model.</sub>
 
-<!-- Demo GIF: record one with your API key (see "Record the demo" in RUN_LOCALLY.md) and save it as docs/demo.gif -->
-<!-- ![Demo](docs/demo.gif) -->
+**Demo video:** [docs/demo-video.mp4](docs/demo-video.mp4) (3 minutes: a full investigation, the approval and the result).
 
 **Live demo:** https://incident-investigator-h59x.onrender.com (free plan: the first visit after 15 idle minutes takes about a minute to wake up) · **Access code:** _share it with evaluators separately_
 
@@ -129,7 +128,7 @@ More detail: [architecture](docs/architecture.md) · [agent workflow](docs/workf
 | Layer | Choice |
 |---|---|
 | Agent | LangGraph state graph, Pydantic structured outputs |
-| Models | Gemini (`gemini-4-hydrogen` by default) or Claude (`claude-opus-5-5`), chosen with `LLM_PROVIDER`; any model of either via `LLM_MODEL`; a local open model through Ollama for comparison |
+| Models | Gemini (`gemini-4-hydrogen` by default; the live demo and the results use the free `gemini-3.5-flash-lite`) or Claude (`claude-opus-5-5`), chosen with `LLM_PROVIDER`; any model of either via `LLM_MODEL`; a local open model through Ollama for comparison |
 | Tools | Prometheus (PromQL), Loki (LogQL), Tempo (traces), kubectl (pods, events, rollouts), runbook search (BM25), past-incident search (pgvector) |
 | Backend | FastAPI, Redis queue, Postgres + pgvector, LangGraph checkpointer |
 | Frontend | Next.js + TypeScript, server-sent events |

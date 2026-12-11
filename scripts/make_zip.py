@@ -6,6 +6,10 @@ Takes the files git would track (committed or new, minus everything in .gitignor
 then removes anything on a second, hard-coded deny list: .env files, kubeconfigs,
 virtual environments, node_modules, build output, local data and very large files.
 The script fails if a denied file would still end up in the ZIP.
+
+Two exceptions: the demo video (docs/demo-video.mp4) may exceed the size limit, and
+a local, git-ignored dist/SUBMISSION_SUMMARY.pdf (it holds the demo access code, so it
+never goes to GitHub) is added at the top of the ZIP when it exists.
 """
 
 import fnmatch
@@ -48,6 +52,8 @@ DENY_FILES = [
     "id_rsa*",
 ]
 ALLOW_FILES = {".env.example"}
+ALLOW_LARGE = {"docs/demo-video.mp4"}
+SUMMARY = REPO_ROOT / "dist" / "SUBMISSION_SUMMARY.pdf"
 
 
 def candidate_files() -> list[str]:
@@ -70,7 +76,7 @@ def denied(path: str) -> str:
     if name not in ALLOW_FILES and any(fnmatch.fnmatch(name, pat) for pat in DENY_FILES):
         return "denied file name"
     full = REPO_ROOT / path
-    if full.is_file() and full.stat().st_size > MAX_FILE_BYTES:
+    if path not in ALLOW_LARGE and full.is_file() and full.stat().st_size > MAX_FILE_BYTES:
         return "larger than 5 MB"
     return ""
 
@@ -86,6 +92,9 @@ def main() -> int:
     with zipfile.ZipFile(OUT, "w", zipfile.ZIP_DEFLATED) as zf:
         for path, _ in files:
             zf.write(REPO_ROOT / path, f"incident-investigator/{path}")
+        if SUMMARY.is_file():
+            zf.write(SUMMARY, f"incident-investigator/{SUMMARY.name}")
+            files.append((SUMMARY.name, ""))
     with zipfile.ZipFile(OUT) as zf:
         leaked = [n for n in zf.namelist() if denied(n.split("/", 1)[1])]
     if leaked:

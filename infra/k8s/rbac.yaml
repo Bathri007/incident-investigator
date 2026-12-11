@@ -1,4 +1,4 @@
-# Two service accounts for the agent (see guardrails in PROJECT_BRIEF.md):
+# Two service accounts for the agent (see docs/safety.md):
 # - incident-reader: read-only, used for every investigation tool call
 # - incident-writer: can only restart, roll back and scale deployments in otel-demo
 # Neither can read Secrets or anything in the chaos-mesh namespace.
