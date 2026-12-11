@@ -93,10 +93,13 @@ function InvestigationView() {
 
   return (
     <>
+      <a className="back" href="/">
+        ‹ All investigations
+      </a>
       <section className="inv-head">
         <div>
           <h1>
-            {inv.alert.alertname} on <span className="mono">{inv.alert.service}</span>
+            {inv.alert.alertname} on <span className="svc">{inv.alert.service}</span>.
           </h1>
           <p className="muted">{inv.alert.summary}</p>
         </div>
@@ -105,9 +108,20 @@ function InvestigationView() {
             {running && <span className="spinner" aria-hidden />}
             {statusLabel(inv.status)}
           </span>
-          <span className="small muted">
-            {inv.steps} tool calls - ₹{(inv.cost_usd * inrRate).toFixed(2)} - {inv.source} mode
-          </span>
+          <div className="stats">
+            <div className="stat">
+              <b>{inv.steps}</b>
+              <span>tool calls</span>
+            </div>
+            <div className="stat">
+              <b>₹{(inv.cost_usd * inrRate).toFixed(2)}</b>
+              <span>cost</span>
+            </div>
+            <div className="stat">
+              <b>{inv.source}</b>
+              <span>mode</span>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -159,7 +173,7 @@ function InvestigationView() {
               <p className="root">
                 <span className="mono big">{report.service || "?"}</span>
                 <span className="tag">{report.fault_type ?? "unknown"}</span>
-                <span className="muted small">confidence {(report.confidence * 100).toFixed(0)}%</span>
+                <span className="small muted">Confidence {(report.confidence * 100).toFixed(0)}%</span>
               </p>
               <p>{report.root_cause}</p>
               <h3>Evidence</h3>
