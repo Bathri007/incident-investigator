@@ -8,7 +8,7 @@ virtual environments, node_modules, build output, local data and very large file
 The script fails if a denied file would still end up in the ZIP.
 
 Two exceptions: the demo video (docs/demo-video.mp4) may exceed the size limit, and
-a local, git-ignored dist/SUBMISSION_SUMMARY.pdf (it holds the demo access code, so it
+a local, git-ignored dist/"Project Explanation.pdf" (it holds the demo access code, so it
 never goes to GitHub) is added at the top of the ZIP when it exists.
 """
 
@@ -53,7 +53,7 @@ DENY_FILES = [
 ]
 ALLOW_FILES = {".env.example"}
 ALLOW_LARGE = {"docs/demo-video.mp4"}
-SUMMARY = REPO_ROOT / "dist" / "SUBMISSION_SUMMARY.pdf"
+SUMMARY = REPO_ROOT / "dist" / "Project Explanation.pdf"
 
 
 def candidate_files() -> list[str]:
