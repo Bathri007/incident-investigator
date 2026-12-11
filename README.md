@@ -25,9 +25,8 @@ ground-truth label, so every answer is scored automatically.
 
 | Name | Roll number | Contribution |
 |---|---|---|
-| _Name 1_ | _Roll no._ | _To be filled_ |
-| _Name 2_ | _Roll no._ | _To be filled_ |
-| _Name 3_ | _Roll no._ | _To be filled_ |
+| Bathri Venkatesan | _Roll no._ | _To be filled_ |
+| Tiffano RS | _Roll no._ | _To be filled_ |
 
 ## Results
 
